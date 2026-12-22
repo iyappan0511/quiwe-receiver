@@ -1,0 +1,2959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07110c">
+<title>Quiwe — Web Receiver</title>
+<link id="faviconLink" rel="icon" type="image/png" href="./app-logo.png">
+<style>
+  :root{
+    --bg:#07110c;
+    --bg-elevated:#0d2016;
+    --card:#0a1a12;
+    --card-hover:#0e2318;
+    --secondary:#1d3a2a;
+    --secondary-hover:#254935;
+    --border:#1d3a2a;
+    --border-strong:#2a4a38;
+    --accent:#22c55e;
+    --accent-hover:#16a34a;
+    --accent-soft:rgba(34,197,94,.14);
+    --text:#f2fff6;
+    --body:#c7d8cd;
+    --muted:#8fa89a;
+    --danger:#ef4444;
+    --danger-bg:#2a1215;
+    --danger-text:#f87171;
+    --warn-border:#ca8a04;
+    --warn-bg:#1c1917;
+    --warn-text:#fde68a;
+    --radius-sm:10px;
+    --radius-md:12px;
+    --radius-lg:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1100px 540px at 85% -10%, rgba(34,197,94,.10), transparent 60%),
+      radial-gradient(800px 420px at 10% 110%, rgba(16,185,129,.06), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .hidden{display:none!important}
+
+  /* ---------- Shared buttons & inputs ---------- */
+  button{
+    font-family:inherit;
+    border:1px solid transparent;
+    border-radius:var(--radius-md);
+    padding:11px 16px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    color:#fff;
+    background:var(--accent);
+    transition:background .16s ease,border-color .16s ease,transform .08s ease,opacity .16s ease;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+  }
+  button:hover:not(:disabled){background:var(--accent-hover)}
+  button:active:not(:disabled){transform:scale(.985)}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.secondary{
+    background:var(--secondary);
+    border-color:var(--border-strong);
+    color:var(--text);
+  }
+  button.secondary:hover:not(:disabled){background:var(--secondary-hover)}
+  button.ghost{
+    background:var(--bg-elevated);
+    border-color:var(--border-strong);
+    color:var(--body);
+  }
+  button.ghost:hover:not(:disabled){background:var(--secondary);color:var(--text)}
+  button.danger{
+    background:var(--danger);
+    color:#fff;
+  }
+  button.danger:hover:not(:disabled){background:#dc2626}
+  button.dangerSoft{
+    background:var(--danger-bg);
+    border-color:rgba(239,68,68,.45);
+    color:var(--danger-text);
+  }
+  button.dangerSoft:hover:not(:disabled){background:rgba(239,68,68,.22);color:#fff}
+
+  input[type="text"],input[type="password"]{
+    font-family:inherit;
+    width:100%;
+    padding:12px 14px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--border-strong);
+    background:var(--bg);
+    color:var(--text);
+    font-size:15px;
+    outline:none;
+    transition:border-color .16s ease,box-shadow .16s ease;
+  }
+  input[type="text"]:focus,input[type="password"]:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(34,197,94,.18);
+  }
+  input::placeholder{color:#5e796a}
+
+  /* ---------- Pre-entry Sign-In Gate ---------- */
+  .authWrap{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px 16px;
+  }
+  .authCard{
+    width:100%;
+    max-width:420px;
+    background:linear-gradient(180deg, rgba(13,32,22,.92) 0%, rgba(10,26,18,.98) 100%);
+    border:1px solid var(--border-strong);
+    border-radius:22px;
+    padding:28px 24px 24px;
+    box-shadow:0 24px 64px rgba(0,0,0,.55), 0 0 0 1px rgba(34,197,94,.08);
+    backdrop-filter:blur(12px);
+  }
+  .authBrand{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    margin-bottom:22px;
+  }
+  .authLogo{
+    width:72px;
+    height:72px;
+    border-radius:20px;
+    object-fit:cover;
+    box-shadow:0 12px 28px rgba(0,0,0,.45);
+    margin-bottom:12px;
+  }
+  .authTitle{
+    margin:0;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:var(--text);
+  }
+  .authBadge{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-top:6px;
+    padding:4px 11px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:700;
+    color:#86efac;
+    background:var(--accent-soft);
+    border:1px solid rgba(34,197,94,.3);
+  }
+  .authSub{
+    margin:10px 0 0;
+    font-size:13.5px;
+    color:var(--muted);
+  }
+  .fieldGroup{margin-bottom:14px}
+  .fieldLabel{
+    display:block;
+    margin-bottom:6px;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:.02em;
+    color:var(--body);
+  }
+  .passField{position:relative}
+  .passField input{padding-right:46px}
+  .eyeBtn{
+    position:absolute;
+    right:6px;
+    top:50%;
+    transform:translateY(-50%);
+    width:36px;
+    height:36px;
+    padding:0;
+    border-radius:9px;
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    font-size:16px;
+  }
+  .eyeBtn:hover:not(:disabled){background:rgba(255,255,255,.06);color:var(--text)}
+  .eyeBtn:active:not(:disabled){transform:translateY(-50%) scale(.96)}
+  .checkRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:6px 0 18px;
+    font-size:13px;
+    color:var(--body);
+  }
+  .checkLabel{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .checkLabel input{
+    width:16px;
+    height:16px;
+    accent-color:var(--accent);
+    cursor:pointer;
+  }
+  .authError{
+    margin:0 0 14px;
+    padding:10px 12px;
+    border-radius:var(--radius-sm);
+    background:var(--danger-bg);
+    border:1px solid rgba(239,68,68,.4);
+    color:var(--danger-text);
+    font-size:13px;
+    font-weight:600;
+  }
+  .loginSubmit{width:100%;padding:13px 16px;font-size:15px;border-radius:12px}
+
+  /* ---------- Sticky Top Header ---------- */
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:40;
+    background:rgba(7,17,12,.86);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .topbarInner{
+    max-width:1480px;
+    margin:0 auto;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .brandGroup{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+  .navLogo{
+    width:42px;
+    height:42px;
+    border-radius:12px;
+    flex:none;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  .brandMeta{min-width:0}
+  .brandTitleRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .brandTitle{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--text)}
+  .rolePill{
+    font-size:11px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:999px;
+    background:var(--bg-elevated);
+    border:1px solid var(--border-strong);
+    color:var(--muted);
+  }
+  .syncRow{display:flex;align-items:center;gap:8px;margin-top:2px;flex-wrap:wrap}
+  .syncPill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    color:var(--muted);
+  }
+  .syncPill.ok{color:#86efac}
+  .syncPill.warn{color:var(--warn-text)}
+  .statChips{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .chip{
+    font-size:12px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:999px;
+    background:var(--bg-elevated);
+    border:1px solid var(--border-strong);
+    color:var(--body);
+  }
+  .chip.liveChip{
+    background:var(--danger-bg);
+    border-color:rgba(239,68,68,.45);
+    color:var(--danger-text);
+  }
+  .navActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .navBtn{padding:9px 14px;font-size:13.5px}
+
+  /* ---------- Main Content ---------- */
+  .container{
+    max-width:1480px;
+    margin:0 auto;
+    padding:18px 20px 36px;
+  }
+  .banner{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:11px 14px;
+    border-radius:var(--radius-md);
+    margin-bottom:12px;
+    font-size:13.5px;
+    font-weight:600;
+  }
+  .banner.notice{
+    background:rgba(34,197,94,.11);
+    border:1px solid rgba(34,197,94,.35);
+    color:#86efac;
+  }
+  .banner.error{
+    background:var(--danger-bg);
+    border:1px solid rgba(239,68,68,.4);
+    color:var(--danger-text);
+  }
+  .bannerClose{
+    background:transparent;
+    border:none;
+    color:inherit;
+    padding:2px 6px;
+    font-size:16px;
+    opacity:.75;
+    flex:none;
+  }
+  .bannerClose:hover:not(:disabled){background:rgba(255,255,255,.08);opacity:1}
+
+  /* ---------- Add Device / 6-Digit Pairing Panel ---------- */
+  .addPanel{
+    border:1.5px solid var(--accent);
+    border-radius:var(--radius-lg);
+    padding:18px;
+    margin-bottom:18px;
+    background:linear-gradient(180deg, rgba(13,32,22,.96) 0%, rgba(10,26,18,.98) 100%);
+    max-width:660px;
+    box-shadow:0 16px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(34,197,94,.12);
+  }
+  .addHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .addTitle{margin:0;font-size:17px;font-weight:800;color:var(--text)}
+  .addBody{margin:0 0 14px;font-size:13.5px;color:var(--body);line-height:1.5}
+  .otpRow{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+  .otpBox{
+    padding:14px 4px;
+    border-radius:var(--radius-md);
+    border:1.5px solid rgba(34,197,94,.55);
+    background:var(--bg);
+    text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .otpDigit{font-size:30px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+  .codeBarTrack{
+    height:5px;
+    width:100%;
+    border-radius:999px;
+    background:var(--secondary);
+    overflow:hidden;
+    margin:10px 0 8px;
+  }
+  .codeBarFill{
+    height:100%;
+    width:100%;
+    background:var(--accent);
+    transition:width .4s linear;
+  }
+  .addActions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .addActions button{flex:1;min-width:140px}
+
+  .sectionHeader{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin:4px 0 12px;
+    flex-wrap:wrap;
+  }
+  .sectionTitle{margin:0;font-size:17px;font-weight:800;color:var(--text)}
+  .sectionSub{margin:0;font-size:12.5px;color:var(--muted)}
+
+  /* ---------- Multi-Device Card Grid ---------- */
+  #deviceGrid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(370px,1fr));
+    gap:16px;
+    align-items:start;
+  }
+  @media (max-width:480px){
+    .topbarInner{padding:10px 14px}
+    .container{padding:14px 12px 28px}
+    #deviceGrid{grid-template-columns:1fr}
+    .otpDigit{font-size:24px}
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:14px;
+    min-width:0;
+    transition:border-color .2s ease,box-shadow .2s ease;
+  }
+  .card.live{
+    border-color:rgba(34,197,94,.7);
+    box-shadow:0 0 0 1px rgba(34,197,94,.18), 0 14px 36px rgba(0,0,0,.42);
+  }
+  .cardTop{display:flex;align-items:center;gap:8px}
+  .dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    flex:none;
+    background:#4b6356;
+  }
+  .dot.online{background:var(--accent);box-shadow:0 0 8px rgba(34,197,94,.7)}
+  .dot.live{background:var(--danger);box-shadow:0 0 10px rgba(239,68,68,.85)}
+  .cardTitle{
+    margin:0;
+    font-size:16px;
+    font-weight:700;
+    color:var(--text);
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .batteryBadge{
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--body);
+    background:var(--bg-elevated);
+    border:1px solid var(--border-strong);
+    border-radius:999px;
+    padding:3px 9px;
+    white-space:nowrap;
+  }
+  .batteryBadgeLow{
+    color:var(--danger-text);
+    border-color:rgba(239,68,68,.55);
+    background:var(--danger-bg);
+  }
+  .iconMini{
+    width:32px;
+    height:32px;
+    padding:0;
+    border-radius:999px;
+    background:var(--bg-elevated);
+    border:1px solid var(--border-strong);
+    color:var(--body);
+    font-size:13.5px;
+    flex:none;
+  }
+  .iconMini:hover:not(:disabled){background:var(--secondary);color:var(--text)}
+  .cardMeta{
+    margin:6px 0 0;
+    font-size:12px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .liveTag{
+    font-size:10.5px;
+    font-weight:800;
+    letter-spacing:.05em;
+    padding:1px 7px;
+    border-radius:999px;
+    background:var(--danger-bg);
+    border:1px solid rgba(239,68,68,.45);
+    color:var(--danger-text);
+  }
+
+  .renameRow{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .renameInput{padding:8px 11px!important;font-size:14px!important}
+  .renameSave,.renameCancel{padding:8px 13px;font-size:13px;flex:none}
+
+  .cardBody{margin-top:12px}
+
+  /* ---------- Video Stage ---------- */
+  .previewWrap{
+    position:relative;
+    width:100%;
+    aspect-ratio:16 / 10;
+    border-radius:var(--radius-md);
+    background:
+      radial-gradient(circle at center, rgba(34,197,94,.08), transparent 65%),
+      #0b141a;
+    border:1px solid var(--border);
+    overflow:hidden;
+  }
+  .previewWrap:fullscreen,.previewWrap:-webkit-full-screen{
+    position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;
+    max-width:none!important;max-height:none!important;aspect-ratio:auto!important;
+    border:0!important;border-radius:0!important;background:#000!important;
+    display:flex!important;align-items:center;justify-content:center;
+  }
+  .previewWrap:fullscreen video,.previewWrap:-webkit-full-screen video,
+  video:fullscreen,video:-webkit-full-screen{
+    width:100%!important;height:100%!important;max-width:100vw!important;max-height:100vh!important;
+    object-fit:contain!important;background:#000!important;
+  }
+  video{
+    width:100%;
+    height:100%;
+    display:block;
+    background:#000;
+    object-fit:contain;
+  }
+  video.mirrorFix{transform:scaleX(-1)}
+  .previewPlaceholder{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    padding:18px;
+    text-align:center;
+    color:var(--body);
+    font-size:13.5px;
+  }
+  .placeholderIcon{font-size:26px;opacity:.75}
+  .spinner{
+    width:26px;
+    height:26px;
+    border:3px solid var(--secondary);
+    border-top-color:var(--accent);
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .stageTopHud{
+    position:absolute;
+    top:10px;
+    left:10px;
+    right:10px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    pointer-events:none;
+    z-index:4;
+  }
+  .hudBadges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .hudBadge{
+    font-size:11px;
+    font-weight:700;
+    padding:3px 9px;
+    border-radius:999px;
+    background:rgba(7,17,12,.78);
+    border:1px solid rgba(255,255,255,.14);
+    color:var(--text);
+    backdrop-filter:blur(6px);
+  }
+  .hudBadge.rec{
+    background:rgba(127,29,29,.88);
+    border-color:rgba(239,68,68,.7);
+    color:#fecaca;
+  }
+  .stageBottomLeft{
+    position:absolute;
+    left:10px;
+    bottom:10px;
+    display:flex;
+    gap:7px;
+    z-index:5;
+  }
+  .stageBottomRight{
+    position:absolute;
+    right:10px;
+    bottom:10px;
+    display:flex;
+    gap:7px;
+    z-index:5;
+  }
+  .iconToggle{
+    position:relative;
+    width:38px;
+    height:38px;
+    padding:0;
+    border-radius:50%;
+    background:rgba(7,17,12,.84);
+    border:1px solid rgba(255,255,255,.16);
+    color:var(--text);
+    font-size:16px;
+    backdrop-filter:blur(8px);
+  }
+  .iconToggle:hover:not(:disabled){
+    background:rgba(29,58,42,.95);
+    border-color:var(--accent);
+  }
+  .iconToggle.active{
+    background:rgba(34,197,94,.22);
+    border-color:var(--accent);
+    color:#86efac;
+  }
+  .iconToggle.off{
+    color:var(--danger-text);
+    border-color:var(--danger);
+    background:rgba(42,18,21,.88);
+  }
+  .iconToggle.off:after{
+    content:"";
+    position:absolute;
+    left:6px;
+    right:6px;
+    top:50%;
+    height:2.5px;
+    border-radius:2px;
+    background:var(--danger);
+    transform:rotate(-45deg);
+  }
+
+  .statusText{
+    margin:10px 0 4px;
+    font-size:13px;
+    color:var(--body);
+    min-height:18px;
+  }
+  .offlineHint{margin:0 0 8px;font-size:12px;color:var(--muted)}
+
+  .rowButtons{display:flex;gap:8px;margin-top:8px}
+  .rowButtons button{flex:1;padding:10px 10px;font-size:13.5px}
+
+  .ctrlSection{margin-top:12px}
+  .ctrlLabel{
+    margin:0 0 6px;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .segmented{
+    display:flex;
+    gap:6px;
+    padding:4px;
+    background:var(--bg-elevated);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+  }
+  .segmented button{
+    flex:1;
+    padding:8px 10px;
+    font-size:13px;
+    border-radius:8px;
+    background:transparent;
+    border:none;
+    color:var(--body);
+  }
+  .segmented button.active{
+    background:var(--accent);
+    color:#fff;
+  }
+  .segmented button:hover:not(:disabled):not(.active){
+    background:rgba(255,255,255,.06);
+    color:var(--text);
+  }
+
+  .toggleRow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:12px;
+    padding:10px 12px;
+    border-radius:var(--radius-md);
+    background:var(--bg-elevated);
+    border:1px solid var(--border);
+  }
+  .toggleTitle{margin:0;font-size:13.5px;font-weight:600;color:var(--text)}
+  .toggleSub{margin:2px 0 0;font-size:11.5px;color:var(--muted)}
+  .switch{position:relative;width:48px;height:26px;flex:none}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{
+    position:absolute;inset:0;background:var(--secondary);border-radius:999px;
+    border:1px solid var(--border-strong);cursor:pointer;transition:.2s;
+  }
+  .slider:before{
+    content:"";position:absolute;width:20px;height:20px;left:2px;top:2px;
+    background:#f2fff6;border-radius:50%;transition:.2s;
+  }
+  .switch input:checked + .slider{background:var(--accent);border-color:var(--accent)}
+  .switch input:checked + .slider:before{transform:translateX(22px)}
+
+  .recordMsg{margin:6px 0 0;font-size:12px;color:var(--muted)}
+
+  details.diagBox{
+    margin-top:10px;
+    border:1px solid var(--border);
+    border-radius:var(--radius-sm);
+    background:rgba(7,17,12,.6);
+    padding:7px 10px;
+  }
+  details.diagBox summary{
+    cursor:pointer;
+    font-size:12px;
+    font-weight:600;
+    color:var(--muted);
+    user-select:none;
+  }
+  .diagText{
+    margin:6px 0 0;
+    font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+    font-size:11px;
+    line-height:1.45;
+    color:#8fa89a;
+    word-break:break-word;
+  }
+
+  .dangerActions{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+    padding-top:10px;
+    border-top:1px solid var(--border);
+  }
+  .dangerActions button{flex:1;padding:9px 10px;font-size:13px}
+
+  .emptyCard{
+    grid-column:1 / -1;
+    max-width:520px;
+    padding:26px 22px;
+    text-align:center;
+    background:var(--card);
+    border:1px dashed var(--border-strong);
+    border-radius:var(--radius-lg);
+  }
+  .emptyCard h3{margin:0 0 6px;font-size:17px;color:var(--text)}
+  .emptyCard p{margin:0 0 14px;font-size:13.5px;color:var(--body)}
+</style>
+</head>
+<body>
+
+<!-- ==================== PRE-ENTRY SIGN-IN GATE ==================== -->
+<section class="authWrap" id="authGate">
+  <form class="authCard" id="loginForm" autocomplete="on">
+    <div class="authBrand">
+      <img class="authLogo appLogoImg" src="./app-logo.png" alt="Quiwe logo">
+      <h1 class="authTitle">Quiwe</h1>
+      <span class="authBadge">● Web Receiver</span>
+      <p class="authSub">Sign in to connect and monitor your paired Sender devices.</p>
+    </div>
+
+    <div class="authError hidden" id="loginError"></div>
+
+    <div class="fieldGroup">
+      <label class="fieldLabel" for="loginId">User ID</label>
+      <input type="text" id="loginId" name="username" placeholder="Enter User ID" autocomplete="username" required>
+    </div>
+
+    <div class="fieldGroup">
+      <label class="fieldLabel" for="loginPass">Password</label>
+      <div class="passField">
+        <input type="password" id="loginPass" name="password" placeholder="Enter Password" autocomplete="current-password" required>
+        <button type="button" class="eyeBtn" id="togglePassBtn" title="Show or hide password" aria-label="Show or hide password">👁</button>
+      </div>
+    </div>
+
+    <div class="checkRow">
+      <label class="checkLabel">
+        <input type="checkbox" id="rememberLogin">
+        <span>Keep me signed in</span>
+      </label>
+    </div>
+
+    <button type="submit" class="loginSubmit" id="loginBtn">Sign In</button>
+
+    <details style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
+      <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);user-select:none">Server Connection Settings</summary>
+      <div class="fieldGroup" style="margin-top:10px;margin-bottom:4px">
+        <label class="fieldLabel" for="serverUrlInput">Backend Server URL</label>
+        <input type="text" id="serverUrlInput" placeholder="https://3naq2cty2dtb7iu5c6x5mneyv4.srv.us">
+      </div>
+      <p style="margin:4px 0 0;font-size:11.5px;color:var(--muted)">Leave as default when hosted on the backend, or paste a new tunnel / localhost URL if your <span style="font-family:monospace">srv.us</span> tunnel restarted.</p>
+    </details>
+  </form>
+</section>
+
+<!-- ==================== RECEIVER DASHBOARD ==================== -->
+<div class="hidden" id="appShell">
+  <header class="topbar">
+    <div class="topbarInner">
+      <div class="brandGroup">
+        <img class="navLogo appLogoImg" src="./app-logo.png" alt="Quiwe logo">
+        <div class="brandMeta">
+          <div class="brandTitleRow">
+            <h1 class="brandTitle">Quiwe</h1>
+            <span class="rolePill">Receiver</span>
+          </div>
+          <div class="syncRow">
+            <span class="syncPill" id="syncText">○ Connecting…</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="navActions">
+        <div class="statChips">
+          <span class="chip" id="countChip">0 Devices</span>
+          <span class="chip liveChip hidden" id="liveChip">● 0 Live</span>
+        </div>
+        <button type="button" class="navBtn" id="newDeviceBtn">＋ Pair Device</button>
+        <button type="button" class="ghost navBtn" id="signOutBtn">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="banner notice hidden" id="noticeBanner">
+      <span id="noticeText"></span>
+      <button type="button" class="bannerClose" id="closeNoticeBtn" aria-label="Dismiss notice">✕</button>
+    </div>
+    <div class="banner error hidden" id="errorBanner">
+      <span id="errorText"></span>
+      <button type="button" class="bannerClose" id="closeErrorBtn" aria-label="Dismiss error">✕</button>
+    </div>
+
+    <div class="addPanel hidden" id="addPanel">
+      <div class="addHeader">
+        <p class="addTitle">Pair New Sender</p>
+        <button type="button" class="ghost" style="padding:5px 10px;font-size:12px" id="closeAddBtn">Close</button>
+      </div>
+      <p class="addBody">On the Sender phone, open <strong>Quiwe</strong>, tap <strong>Enter Code</strong>, type this 6-digit key, and tap <strong>Connect</strong>. Streaming starts only when you tap Play on the device card.</p>
+      <div id="codeArea">
+        <div class="spinner" id="codeSpinner" style="margin:16px auto"></div>
+        <div class="hidden" id="codeShown">
+          <div class="otpRow" id="otpRow"></div>
+          <div class="codeBarTrack"><div class="codeBarFill" id="codeBarFill"></div></div>
+          <p class="sectionSub" id="codeExpiry"></p>
+          <div class="addActions">
+            <button type="button" id="copyKeyBtn">Copy Key</button>
+            <button type="button" class="secondary" id="regenBtnInline">New Code</button>
+          </div>
+        </div>
+        <div class="hidden" id="codeExpired">
+          <p class="banner error" style="margin-bottom:10px"><span>This pairing code has expired. Generate a new one.</span></p>
+          <button type="button" id="regenBtn">Generate New Code</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sectionHeader">
+      <h2 class="sectionTitle" id="devicesTitle">Connected Devices (0)</h2>
+      <p class="sectionSub">Independent multi-device view — each card manages its own stream, audio, camera, and local recording.</p>
+    </div>
+
+    <div id="deviceGrid"></div>
+  </main>
+</div>
+
+<script>
+'use strict';
+
+/* Fallback embedded Quiwe icon (used if relative ./app-logo.png is unavailable) */
+var EMBEDDED_LOGO = 'data:image/png;base64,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';
+
+(function initLogos(){
+  var fav = document.getElementById('faviconLink');
+  if (fav && EMBEDDED_LOGO.indexOf('__LOGO') === -1) fav.href = EMBEDDED_LOGO;
+  document.querySelectorAll('.appLogoImg').forEach(function(img){
+    img.onerror = function(){
+      if (this.dataset.triedReceiver !== '1') {
+        this.dataset.triedReceiver = '1';
+        this.src = '/receiver/app-logo.png';
+      } else if (EMBEDDED_LOGO.indexOf('__LOGO') === -1) {
+        this.onerror = null;
+        this.src = EMBEDDED_LOGO;
+      }
+    };
+  });
+})();
+
+/* Dual-mode endpoint resolution: query param / saved URL / same-origin / default backend */
+var DEFAULT_BACKEND = 'https://3naq2cty2dtb7iu5c6x5mneyv4.srv.us';
+function resolveInitialOrigin(){
+  try {
+    var qs = new URLSearchParams(window.location.search || '');
+    var qServer = qs.get('server');
+    if (qServer) return qServer.replace(/\/+$/, '');
+  } catch (e) {}
+  var h = window.location.hostname || '';
+  if (h && h !== 'localhost' && h !== '127.0.0.1' && h.indexOf('github.io') === -1 && window.location.protocol !== 'file:') {
+    return '';
+  }
+  try {
+    var saved = localStorage.getItem('quiweWebServerUrl');
+    if (saved) return saved.replace(/\/+$/, '');
+  } catch (e) {}
+  return DEFAULT_BACKEND;
+}
+var $ = function(id){ return document.getElementById(id); };
+var SERVER_ORIGIN = resolveInitialOrigin();
+var API = SERVER_ORIGIN + '/api';
+if ($('serverUrlInput')) {
+  $('serverUrlInput').value = SERVER_ORIGIN || window.location.origin;
+}
+
+var ICE_SERVERS = [
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun.cloudflare.com:3478'},
+  {urls:'stun:openrelay.metered.ca:80'},
+  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
+  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+];
+
+var $ = function(id){ return document.getElementById(id); };
+
+var state = {
+  authed:false,
+  accessToken:null,
+  refreshToken:null,
+  accountRole:'super_admin',
+  receiverDeviceId:null,
+  deviceToken:null,
+  receiverMeAt:0,
+  senders:[],
+  addCode:null,
+  codeTotalSeconds:120,
+  codeSecondsLeft:0,
+  socket:null,
+  socketToken:null,
+  socketDeviceId:null,
+  heartbeatTimer:null,
+  pollTimer:null,
+  awaitTimer:null,
+  codeTimer:null,
+  socketConnectedOnce:false,
+  pageFresh:true,
+  ignoredEndedSessions:{},
+  renamingId:null,
+  cards:{}
+};
+
+function show(el, on){ if (el) el.classList.toggle('hidden', !on); }
+
+function setNotice(t){
+  $('noticeText').textContent = t || '';
+  show($('noticeBanner'), !!t);
+}
+
+function setError(t){
+  $('errorText').textContent = t || '';
+  show($('errorBanner'), !!t);
+}
+
+$('closeNoticeBtn').onclick = function(){ setNotice(''); };
+$('closeErrorBtn').onclick = function(){ setError(''); };
+
+function setLoginError(t){
+  $('loginError').textContent = t || '';
+  show($('loginError'), !!t);
+}
+
+function nonce(){
+  var s = '';
+  for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+  return s;
+}
+
+function envelope(){
+  return {nonce: nonce(), timestamp: Date.now()};
+}
+
+var seenNonces = {};
+function validEnvelope(p){
+  if (!p || typeof p.nonce !== 'string' || p.nonce.length < 16) return false;
+  if (typeof p.timestamp !== 'number' || Math.abs(Date.now() - p.timestamp) > 5 * 60 * 1000) return false;
+  if (seenNonces[p.nonce]) return false;
+  seenNonces[p.nonce] = Date.now();
+  return true;
+}
+
+/* Preserve existing paired receiver identity seamlessly across Quickshare -> Quiwe upgrade */
+function deviceIdForSignIn(){
+  var id = localStorage.getItem('quiweWebReceiverDeviceId') || localStorage.getItem('quickshareWebReceiverDeviceId');
+  if (!id) {
+    var hex = '';
+    for (var i = 0; i < 32; i++) hex += Math.floor(Math.random() * 16).toString(16);
+    id = hex.slice(0,8) + '-' + hex.slice(8,12) + '-4' + hex.slice(13,16) + '-' + hex.slice(16,20) + '-' + hex.slice(20,32);
+  }
+  try { localStorage.setItem('quiweWebReceiverDeviceId', id); } catch (e) {}
+  return id;
+}
+
+function rawRequest(path, opts){
+  opts = opts || {};
+  var headers = {'Content-Type':'application/json'};
+  if (opts.auth !== false && state.accessToken) {
+    headers.Authorization = 'Bearer ' + state.accessToken;
+  }
+  return fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body === undefined ? undefined : JSON.stringify(opts.body)
+  }).then(function(r){
+    return r.text().then(function(text){
+      var data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) {}
+      if (!r.ok) {
+        if (text && /no tunnel available/i.test(text)) {
+          var terr = new Error('Backend tunnel is offline ("No tunnel available."). Restart your srv.us tunnel or enter a new Server URL in Server Connection Settings.');
+          terr.status = r.status;
+          throw terr;
+        }
+        var msg = (data && data.error && data.error.message)
+          || (data && typeof data.error === 'string' && data.error)
+          || ('Request failed (' + r.status + ')');
+        var err = new Error(msg);
+        err.status = r.status;
+        throw err;
+      }
+      return data;
+    });
+  });
+}
+
+function refreshSession(){
+  if (!state.refreshToken) return Promise.resolve(false);
+  return rawRequest('/auth/refresh', {method:'POST', auth:false, body:{refreshToken: state.refreshToken}})
+    .then(function(raw){
+      var root = (raw && raw.tokens) ? Object.assign({}, raw, raw.tokens) : raw;
+      if (!root || !(root.accessToken || root.token)) return false;
+      state.accessToken = root.accessToken || root.token;
+      if (root.refreshToken) state.refreshToken = root.refreshToken;
+      return true;
+    })
+    .catch(function(){ return false; });
+}
+
+function request(path, opts){
+  return rawRequest(path, opts).catch(function(err){
+    if (err.status === 401 && (!opts || opts.auth !== false)) {
+      return refreshSession().then(function(ok){
+        if (ok) return rawRequest(path, opts);
+        throw err;
+      });
+    }
+    throw err;
+  });
+}
+
+function retry(fn, tries){
+  tries = tries || 4;
+  return fn().catch(function(err){
+    if (err && (err.status === 401 || err.status === 403)) throw err;
+    if (tries <= 1) throw err;
+    return new Promise(function(res){ setTimeout(res, 1000); }).then(function(){ return retry(fn, tries - 1); });
+  });
+}
+
+function ensureSocketIoLoaded(){
+  if (typeof window.io === 'function') return Promise.resolve();
+  var urls = [
+    (SERVER_ORIGIN || '') + '/socket.io/socket.io.js',
+    'https://cdn.socket.io/4.8.1/socket.io.min.js'
+  ];
+  var idx = 0;
+  return new Promise(function(resolve, reject){
+    function tryNext(){
+      if (typeof window.io === 'function') { resolve(); return; }
+      if (idx >= urls.length) {
+        reject(new Error('Could not load Socket.IO client library.'));
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = urls[idx++];
+      s.onload = function(){
+        if (typeof window.io === 'function') resolve();
+        else tryNext();
+      };
+      s.onerror = tryNext;
+      document.head.appendChild(s);
+    }
+    tryNext();
+  });
+}
+
+function normalizeSender(raw){
+  return {
+    deviceId: raw.deviceId || raw.id || raw.senderDeviceId || '',
+    name: raw.name || raw.deviceName || raw.senderName || raw.deviceId || raw.id || 'Sender Device',
+    online: !!(raw.online || raw.isOnline),
+    batteryLevel: (typeof raw.batteryLevel === 'number' ? raw.batteryLevel : (typeof raw.battery === 'number' ? raw.battery : null)),
+    isCharging: (typeof raw.isCharging === 'boolean' ? raw.isCharging : null),
+    syncState: raw.syncState || null,
+    lastSyncAt: raw.lastSyncAt || raw.lastSeenAt || null,
+    bufferedChunks: raw.bufferedChunks || 0,
+    sessionActive: !!(raw.sessionActive || raw.isLive),
+    pairedReceivers: (typeof raw.pairedReceivers === 'number' ? raw.pairedReceivers : null)
+  };
+}
+
+function batteryText(s){
+  if (!s || typeof s.batteryLevel !== 'number') return null;
+  return (s.isCharging ? '⚡ ' : '🔋 ') + s.batteryLevel + '%';
+}
+
+function syncInfo(s){
+  if (!s.online) {
+    return s.lastSyncAt ? 'last seen ' + new Date(s.lastSyncAt).toLocaleTimeString() : 'offline';
+  }
+  var base = s.syncState === 'paused_call' ? 'paused for phone call'
+    : s.syncState === 'buffering' ? 'buffering locally'
+    : s.syncState === 'reconnecting' ? 'reconnecting…'
+    : 'synced';
+  if (!s.lastSyncAt) return base;
+  var ts = (typeof s.lastSyncAt === 'number') ? s.lastSyncAt : Date.parse(s.lastSyncAt);
+  if (!isFinite(ts)) return base;
+  var secs = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  return secs < 5 ? base + ' · just now' : base + ' · ' + secs + 's ago';
+}
+
+function formatDuration(ms){
+  var total = Math.max(0, Math.floor(ms / 1000));
+  var m = String(Math.floor(total / 60)).padStart(2, '0');
+  var s = String(total % 60).padStart(2, '0');
+  return m + ':' + s;
+}
+
+/* ---------- Per-device card state ---------- */
+function newCard(s){
+  return {
+    id: s.deviceId,
+    sender: s,
+    open: true,
+    playMode: null,
+    approved: false,
+    approvedMode: null,
+    awaiting: false,
+    pendingRequestId: null,
+    sessionId: null,
+    quality: '480p15',
+    dataSaver: false,
+    cameraFacing: 'rear',
+    desiredFacing: 'rear',
+    rearFailures: 0,
+    recoveryExhausted: false,
+    pc: null,
+    dataChannel: null,
+    remoteStream: null,
+    pendingOffer: null,
+    pendingIce: [],
+    lastAnsweredSdp: null,
+    streamRetryTimer: null,
+    diagTimer: null,
+    recTimer: null,
+    recordStartedAt: 0,
+    answerQueue: null,
+    approvedAt: 0,
+    lastFreshRequestAt: 0,
+    framesDecoded: 0,
+    videoBytes: 0,
+    audioBytes: 0,
+    connectedAt: 0,
+    recoveryCycles: 0,
+    lastRecoveryAt: 0,
+    lastFramesSeen: 0,
+    framesAdvanceAt: 0,
+    switchGraceUntil: 0,
+    pendingRearDefault: false,
+    rearDefaultApplied: false,
+    healthySince: 0,
+    refreshRecoveryDone: false,
+    playGeneration: 0,
+    stopPromise: null,
+    awaitingSince: 0,
+    lastStopAt: 0,
+    noStreamCycles: 0,
+    awaitingRetries: 0,
+    lastMlineRecoveryAt: 0,
+    userMuted: false,
+    browserMuted: false,
+    recording: false,
+    recorder: null,
+    recordChunks: [],
+    videoOffByUser: false,
+    deleteArmedUntil: 0,
+    deleting: false,
+    renamingSaving: false,
+    els: {}
+  };
+}
+
+function cardFor(id){ return state.cards[id] || null; }
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function buildCard(d){
+  var card = el('div', 'card');
+  d.els.card = card;
+
+  /* Top header row */
+  var top = el('div', 'cardTop');
+  d.els.dot = el('span', 'dot');
+  d.els.title = el('p', 'cardTitle');
+  d.els.battery = el('span', 'batteryBadge hidden');
+  var pencil = el('button', 'iconMini', '✏️');
+  pencil.type = 'button';
+  pencil.title = 'Rename device';
+  pencil.onclick = function(ev){
+    ev.stopPropagation();
+    state.renamingId = d.id;
+    d.els.renameInput.value = d.sender.name;
+    renderDevices(true);
+    if (d.els.renameInput) {
+      d.els.renameInput.focus();
+      d.els.renameInput.select();
+    }
+  };
+  d.els.arrow = el('button', 'iconMini', '▲');
+  d.els.arrow.type = 'button';
+  d.els.arrow.title = 'Collapse or expand card';
+  d.els.arrow.onclick = function(ev){ ev.stopPropagation(); toggleCard(d); };
+  top.appendChild(d.els.dot);
+  top.appendChild(d.els.title);
+  top.appendChild(d.els.battery);
+  top.appendChild(pencil);
+  top.appendChild(d.els.arrow);
+  card.appendChild(top);
+
+  /* Status & telemetry meta line */
+  var metaRow = el('div', 'cardMeta');
+  d.els.liveTag = el('span', 'liveTag hidden', 'LIVE');
+  d.els.metaText = el('span');
+  metaRow.appendChild(d.els.liveTag);
+  metaRow.appendChild(d.els.metaText);
+  card.appendChild(metaRow);
+
+  /* Inline rename row */
+  var rr = el('div', 'renameRow hidden');
+  d.els.renameRow = rr;
+  var inp = el('input', 'renameInput');
+  inp.type = 'text';
+  inp.maxLength = 40;
+  inp.placeholder = 'Device name';
+  d.els.renameInput = inp;
+  inp.onclick = function(ev){ ev.stopPropagation(); };
+  inp.onkeydown = function(ev){
+    ev.stopPropagation();
+    if (ev.key === 'Enter') saveRename(d);
+    if (ev.key === 'Escape') { state.renamingId = null; renderDevices(true); }
+  };
+  var save = el('button', 'renameSave', 'Save');
+  save.type = 'button';
+  save.onclick = function(ev){ ev.stopPropagation(); saveRename(d); };
+  var cancel = el('button', 'secondary renameCancel', 'Cancel');
+  cancel.type = 'button';
+  cancel.onclick = function(ev){ ev.stopPropagation(); state.renamingId = null; renderDevices(true); };
+  rr.appendChild(inp);
+  rr.appendChild(save);
+  rr.appendChild(cancel);
+  card.appendChild(rr);
+
+  /* Collapsible card body */
+  var body = el('div', 'cardBody');
+  d.els.body = body;
+  card.appendChild(body);
+
+  /* 16:10 Cinema Video Stage */
+  var wrap = el('div', 'previewWrap');
+  d.els.wrap = wrap;
+
+  var topHud = el('div', 'stageTopHud');
+  var hudBadges = el('div', 'hudBadges');
+  d.els.hudLive = el('span', 'hudBadge hidden', '● LIVE');
+  d.els.hudCam = el('span', 'hudBadge hidden', 'Rear');
+  d.els.hudQual = el('span', 'hudBadge hidden', '480p');
+  d.els.hudRec = el('span', 'hudBadge rec hidden', '● REC 00:00');
+  hudBadges.appendChild(d.els.hudLive);
+  hudBadges.appendChild(d.els.hudCam);
+  hudBadges.appendChild(d.els.hudQual);
+  hudBadges.appendChild(d.els.hudRec);
+  topHud.appendChild(hudBadges);
+  wrap.appendChild(topHud);
+
+  var v = document.createElement('video');
+  v.autoplay = true;
+  v.playsInline = true;
+  d.els.video = v;
+  wrap.appendChild(v);
+
+  var ph = el('div', 'previewPlaceholder');
+  d.els.placeholder = ph;
+  d.els.spinner = el('div', 'spinner hidden');
+  d.els.placeholderIcon = el('div', 'placeholderIcon', '📡');
+  d.els.placeholderText = el('div', '', 'Stream ready — tap Play Video or Audio Only below.');
+  ph.appendChild(d.els.spinner);
+  ph.appendChild(d.els.placeholderIcon);
+  ph.appendChild(d.els.placeholderText);
+  wrap.appendChild(ph);
+
+  var bottomLeft = el('div', 'stageBottomLeft');
+  d.els.micIcon = el('button', 'iconToggle', '🎤');
+  d.els.micIcon.type = 'button';
+  d.els.micIcon.title = 'Mute or unmute this device audio';
+  d.els.micIcon.onclick = function(ev){ ev.stopPropagation(); toggleMute(d); };
+  d.els.camIcon = el('button', 'iconToggle', '📹');
+  d.els.camIcon.type = 'button';
+  d.els.camIcon.title = 'Pause or resume video while keeping audio live';
+  d.els.camIcon.onclick = function(ev){ ev.stopPropagation(); toggleVideoOff(d); };
+  bottomLeft.appendChild(d.els.micIcon);
+  bottomLeft.appendChild(d.els.camIcon);
+  wrap.appendChild(bottomLeft);
+
+  var bottomRight = el('div', 'stageBottomRight');
+  d.els.mirror = el('button', 'iconToggle', '⇋');
+  d.els.mirror.type = 'button';
+  d.els.mirror.title = 'Mirror video horizontally';
+  d.els.mirror.onclick = function(ev){ ev.stopPropagation(); applyMirror(d, !v.classList.contains('mirrorFix')); };
+  d.els.snap = el('button', 'iconToggle', '📷');
+  d.els.snap.type = 'button';
+  d.els.snap.title = 'Save snapshot image';
+  d.els.snap.onclick = function(ev){ ev.stopPropagation(); captureSnapshot(d); };
+  d.els.fullscreen = el('button', 'iconToggle', '⛶');
+  d.els.fullscreen.type = 'button';
+  d.els.fullscreen.title = 'Fullscreen';
+  d.els.fullscreen.onclick = function(ev){ ev.stopPropagation(); fullscreenCard(d); };
+  bottomRight.appendChild(d.els.mirror);
+  bottomRight.appendChild(d.els.snap);
+  bottomRight.appendChild(d.els.fullscreen);
+  wrap.appendChild(bottomRight);
+  body.appendChild(wrap);
+
+  v.onclick = function(){ unmuteCard(d); };
+  v.addEventListener('volumechange', function(){ renderCard(d); });
+  v.addEventListener('playing', function(){ renderCard(d); });
+
+  /* Status text & primary play buttons */
+  d.els.status = el('p', 'statusText');
+  body.appendChild(d.els.status);
+  d.els.offlineHint = el('p', 'offlineHint hidden', 'Sender is currently offline — it will reconnect automatically when internet returns.');
+  body.appendChild(d.els.offlineHint);
+
+  var playRow = el('div', 'rowButtons');
+  d.els.playVideo = el('button', '', '▶ Play Video');
+  d.els.playVideo.type = 'button';
+  d.els.playVideo.onclick = function(){ play(d, 'video'); };
+  d.els.playAudio = el('button', 'secondary', '🎧 Audio Only');
+  d.els.playAudio.type = 'button';
+  d.els.playAudio.onclick = function(){ play(d, 'audio'); };
+  playRow.appendChild(d.els.playVideo);
+  playRow.appendChild(d.els.playAudio);
+  body.appendChild(playRow);
+
+  /* Camera switcher */
+  var camSec = el('div', 'ctrlSection');
+  camSec.appendChild(el('p', 'ctrlLabel', 'Sender Camera'));
+  var camRow = el('div', 'segmented');
+  d.els.camBtns = {};
+  ['front', 'rear'].forEach(function(f){
+    var b = el('button', f === 'rear' ? 'active' : '', f === 'front' ? 'Front Camera' : 'Rear Camera');
+    b.type = 'button';
+    b.onclick = function(){ cameraTap(d, f); };
+    d.els.camBtns[f] = b;
+    camRow.appendChild(b);
+  });
+  camSec.appendChild(camRow);
+  d.els.camHint = el('p', 'offlineHint', 'Camera switching activates once the stream connects.');
+  d.els.camHint.style.marginTop = '6px';
+  camSec.appendChild(d.els.camHint);
+  body.appendChild(camSec);
+
+  /* Quality switcher */
+  var qSec = el('div', 'ctrlSection');
+  qSec.appendChild(el('p', 'ctrlLabel', 'Video Quality'));
+  var qRow = el('div', 'segmented');
+  d.els.qBtns = {};
+  [['480p15', '480p · 15 fps'], ['720p', '720p · 30 fps']].forEach(function(q){
+    var b = el('button', q[0] === '480p15' ? 'active' : '', q[1]);
+    b.type = 'button';
+    b.onclick = function(){
+      d.quality = q[0];
+      if (q[0] === '720p') d.dataSaver = false;
+      if (d.approved && d.playMode === 'video') sendCommand(d, 'VIDEO_ON', d.quality);
+      renderCard(d);
+    };
+    d.els.qBtns[q[0]] = b;
+    qRow.appendChild(b);
+  });
+  qSec.appendChild(qRow);
+  body.appendChild(qSec);
+
+  /* Data saver switch */
+  var tog = el('div', 'toggleRow');
+  var togText = el('div');
+  togText.appendChild(el('p', 'toggleTitle', 'Data Saver'));
+  togText.appendChild(el('p', 'toggleSub', 'Caps stream to 480p · 15 fps to reduce mobile data usage.'));
+  tog.appendChild(togText);
+  var lab = el('label', 'switch');
+  var cb = document.createElement('input');
+  cb.type = 'checkbox';
+  d.els.dataSaver = cb;
+  cb.onchange = function(){
+    d.dataSaver = cb.checked;
+    if (d.dataSaver) {
+      d.quality = '480p15';
+      if (d.approved && d.playMode === 'video') sendCommand(d, 'VIDEO_ON', d.quality);
+    }
+    renderCard(d);
+  };
+  lab.appendChild(cb);
+  lab.appendChild(el('span', 'slider'));
+  tog.appendChild(lab);
+  body.appendChild(tog);
+
+  /* Recording row */
+  var recRow = el('div', 'rowButtons');
+  d.els.record = el('button', 'secondary', '⏺ Record Local Clip');
+  d.els.record.type = 'button';
+  d.els.record.onclick = function(){ toggleRecord(d); };
+  recRow.appendChild(d.els.record);
+  body.appendChild(recRow);
+  d.els.recordMsg = el('p', 'recordMsg hidden');
+  body.appendChild(d.els.recordMsg);
+
+  /* Collapsible technical diagnostics */
+  var details = document.createElement('details');
+  details.className = 'diagBox';
+  var sum = document.createElement('summary');
+  sum.textContent = 'Stream Diagnostics';
+  d.els.diag = el('p', 'diagText', 'Waiting for connection…');
+  details.appendChild(sum);
+  details.appendChild(d.els.diag);
+  body.appendChild(details);
+
+  /* Stop & Delete footer actions */
+  var dangerRow = el('div', 'dangerActions');
+  d.els.stop = el('button', 'danger', '⏹ Stop');
+  d.els.stop.type = 'button';
+  d.els.stop.onclick = function(){ savePlaying(d, null); endSession(d, 'Session ended.'); };
+  d.els.del = el('button', 'dangerSoft', 'Delete Device');
+  d.els.del.type = 'button';
+  d.els.del.onclick = function(ev){ ev.stopPropagation(); deleteDevice(d); };
+  dangerRow.appendChild(d.els.stop);
+  dangerRow.appendChild(d.els.del);
+  body.appendChild(dangerRow);
+
+  return card;
+}
+
+function toggleCard(d){
+  if (d.open) {
+    savePlaying(d, null);
+    if (d.approved || d.awaiting) endSession(d, 'Card collapsed — stream stopped.');
+    d.open = false;
+  } else {
+    d.open = true;
+  }
+  renderCard(d);
+}
+
+function saveRename(d){
+  var name = (d.els.renameInput.value || '').trim().slice(0, 40);
+  if (!name) {
+    setError('Device name cannot be empty.');
+    d.els.renameInput.focus();
+    return;
+  }
+  if (d.renamingSaving) return;
+  d.renamingSaving = true;
+  setError('');
+  request('/admin/senders/' + encodeURIComponent(d.id) + '/rename', {method:'PATCH', body:{name: name}})
+    .then(function(raw){
+      var saved = (raw && raw.name) || name;
+      d.sender.name = saved;
+      state.senders.forEach(function(x){ if (x.deviceId === d.id) x.name = saved; });
+      state.renamingId = null;
+      d.renamingSaving = false;
+      setNotice('Device renamed to "' + saved + '".');
+      renderDevices(true);
+      listSenders().catch(function(){});
+    })
+    .catch(function(err){
+      d.renamingSaving = false;
+      setError('Rename failed: ' + (err.message || err) + ' — please try saving again.');
+    });
+}
+
+function deleteDevice(d){
+  if (d.deleting) return;
+  if (!d.deleteArmedUntil || Date.now() > d.deleteArmedUntil) {
+    d.deleteArmedUntil = Date.now() + 6000;
+    renderCard(d);
+    setNotice('Tap Delete again within 6 seconds to remove "' + d.sender.name + '".');
+    setTimeout(function(){
+      if (d.deleteArmedUntil && Date.now() > d.deleteArmedUntil) {
+        d.deleteArmedUntil = 0;
+        if (state.cards[d.id]) renderCard(d);
+      }
+    }, 6100);
+    return;
+  }
+  d.deleteArmedUntil = 0;
+  d.deleting = true;
+  renderCard(d);
+  setError('');
+  savePlaying(d, null);
+  var done = function(){
+    stopStream(d, null);
+    state.senders = state.senders.filter(function(x){ return x.deviceId !== d.id; });
+    if (d.els.card && d.els.card.parentNode) d.els.card.parentNode.removeChild(d.els.card);
+    delete state.cards[d.id];
+    setNotice('Removed device "' + d.sender.name + '".');
+    renderDevices(true);
+  };
+  request('/admin/senders/' + encodeURIComponent(d.id), {method:'DELETE'})
+    .then(done)
+    .catch(function(err){
+      if (err.status === 404) { done(); return; }
+      d.deleting = false;
+      renderCard(d);
+      setError('Delete failed: ' + (err.message || err));
+    });
+}
+
+function renderDevices(force){
+  if (state.renamingId && !force) {
+    Object.keys(state.cards).forEach(function(id){ renderCard(state.cards[id]); });
+    return;
+  }
+  var count = state.senders.length;
+  $('devicesTitle').textContent = 'Connected Devices (' + count + ')';
+  $('countChip').textContent = count + (count === 1 ? ' Device' : ' Devices');
+
+  var grid = $('deviceGrid');
+  var seen = {};
+  state.senders.forEach(function(s){
+    seen[s.deviceId] = true;
+    var d = state.cards[s.deviceId];
+    if (!d) {
+      d = newCard(s);
+      state.cards[s.deviceId] = d;
+      buildCard(d);
+    } else {
+      d.sender = s;
+    }
+    if (d.els.card.parentNode !== grid) grid.appendChild(d.els.card);
+  });
+
+  Object.keys(state.cards).forEach(function(id){
+    if (!seen[id]) {
+      var d = state.cards[id];
+      stopStream(d, null);
+      if (d.els.card && d.els.card.parentNode) d.els.card.parentNode.removeChild(d.els.card);
+      delete state.cards[id];
+    }
+  });
+
+  var empty = $('emptyCard');
+  if (count === 0) {
+    if (!empty) {
+      empty = el('div', 'emptyCard');
+      empty.id = 'emptyCard';
+      empty.innerHTML = '<h3>No paired devices yet</h3><p>Click <strong>＋ Pair Device</strong> above, then enter the 6-digit code in Quiwe on your phone and tap Connect.</p>';
+      var cta = el('button', '', '＋ Pair Your First Device');
+      cta.type = 'button';
+      cta.onclick = function(){ show($('addPanel'), true); generateAddCode(); };
+      empty.appendChild(cta);
+      grid.appendChild(empty);
+    }
+  } else if (empty && empty.parentNode) {
+    empty.parentNode.removeChild(empty);
+  }
+
+  var liveCount = 0;
+  Object.keys(state.cards).forEach(function(id){
+    var cardObj = state.cards[id];
+    renderCard(cardObj);
+    if (cardObj.approved || cardObj.sender.sessionActive) liveCount++;
+  });
+  $('liveChip').textContent = '● ' + liveCount + ' Live';
+  show($('liveChip'), liveCount > 0);
+  autoResumePlaying();
+}
+
+function statusText(d){
+  if (d.awaiting) return 'Connecting… stream will start automatically.';
+  if (d.approved) {
+    if (d.remoteStream) {
+      return d.els.video.muted
+        ? '● Live — connected (sound muted; click the mic icon to unmute).'
+        : '● Live — connected with audio.';
+    }
+    if (d.approvedAt && Date.now() - d.approvedAt > 12000) {
+      return 'Sender approved, waiting for media packets — retrying automatically.';
+    }
+    return 'Connecting… waiting for sender stream.';
+  }
+  return 'Ready — tap Play Video or Audio Only to begin streaming.';
+}
+
+function renderCard(d){
+  if (!d.els.card) return;
+  var s = d.sender;
+  var live = d.approved || d.awaiting;
+  d.els.card.classList.toggle('live', !!live);
+  d.els.dot.className = 'dot' + ((s.sessionActive || d.approved) ? ' live' : (s.online ? ' online' : ''));
+  d.els.title.textContent = s.name;
+  d.els.arrow.textContent = d.open ? '▲' : '▼';
+
+  var bat = batteryText(s);
+  if (bat) {
+    d.els.battery.textContent = bat;
+    d.els.battery.className = 'batteryBadge' + (s.batteryLevel <= 20 && !s.isCharging ? ' batteryBadgeLow' : '');
+    show(d.els.battery, true);
+  } else {
+    show(d.els.battery, false);
+  }
+
+  show(d.els.liveTag, !!(s.sessionActive || d.approved));
+  d.els.metaText.textContent = (s.online ? 'Online' : 'Offline')
+    + ' · ' + syncInfo(s)
+    + (s.bufferedChunks ? ' · ' + s.bufferedChunks + ' buffered' : '');
+
+  show(d.els.renameRow, state.renamingId === d.id);
+  show(d.els.body, d.open);
+  d.els.status.textContent = statusText(d);
+  show(d.els.spinner, !!d.awaiting);
+  show(d.els.placeholderIcon, !d.awaiting);
+
+  var hasVideoEl = !!d.remoteStream && !d.videoOffByUser && d.playMode !== 'audio';
+  show(d.els.video, hasVideoEl);
+  show(d.els.placeholder, !hasVideoEl);
+
+  if (d.videoOffByUser) {
+    d.els.placeholderIcon.textContent = '🎧';
+    d.els.placeholderText.textContent = 'Camera paused — audio continues live. Tap the camera button to restore video.';
+  } else if (d.playMode === 'audio' && d.remoteStream) {
+    d.els.placeholderIcon.textContent = '🎧';
+    d.els.placeholderText.textContent = 'Audio-only session active on ' + s.name + '.';
+  } else if (d.approved && d.playMode === 'video' && !d.remoteStream) {
+    d.els.placeholderIcon.textContent = '📡';
+    d.els.placeholderText.textContent = 'Waiting for camera video from sender…';
+  } else if (d.awaiting) {
+    d.els.placeholderText.textContent = 'Establishing encrypted peer session…';
+  } else {
+    d.els.placeholderIcon.textContent = '📡';
+    d.els.placeholderText.textContent = 'Stream ready — tap Play Video or Audio Only below.';
+  }
+
+  /* Stage HUD badges */
+  show(d.els.hudLive, !!(d.approved && d.remoteStream));
+  show(d.els.hudCam, !!(d.approved && d.playMode === 'video'));
+  d.els.hudCam.textContent = d.cameraFacing === 'front' ? 'Front' : 'Rear';
+  show(d.els.hudQual, !!(d.approved && d.playMode === 'video'));
+  d.els.hudQual.textContent = d.quality === '720p' ? '720p' : '480p';
+  show(d.els.hudRec, !!d.recording);
+  if (d.recording && d.recordStartedAt) {
+    d.els.hudRec.textContent = '● REC ' + formatDuration(Date.now() - d.recordStartedAt);
+  }
+
+  d.els.playVideo.disabled = false;
+  d.els.playAudio.disabled = false;
+  show(d.els.offlineHint, !s.online && !d.approved);
+  show(d.els.camHint, !d.approved);
+
+  Object.keys(d.els.camBtns).forEach(function(f){
+    d.els.camBtns[f].classList.toggle('active', d.cameraFacing === f);
+    d.els.camBtns[f].disabled = !d.approved;
+  });
+  Object.keys(d.els.qBtns).forEach(function(q){
+    d.els.qBtns[q].classList.toggle('active', d.quality === q);
+  });
+  d.els.dataSaver.checked = d.dataSaver;
+
+  d.els.micIcon.classList.toggle('off', !!d.els.video.muted);
+  d.els.camIcon.classList.toggle('off', !!d.videoOffByUser || d.playMode === 'audio');
+  d.els.mirror.classList.toggle('active', d.els.video.classList.contains('mirrorFix'));
+  d.els.snap.disabled = !hasVideoEl;
+
+  if (d.els.del) {
+    d.els.del.disabled = !!d.deleting;
+    d.els.del.textContent = d.deleting
+      ? 'Deleting…'
+      : (d.deleteArmedUntil && Date.now() <= d.deleteArmedUntil
+          ? '⚠ Confirm Delete'
+          : 'Delete Device');
+  }
+  updateDiag(d);
+}
+
+function listSenders(){
+  return request('/admin/senders').then(function(raw){
+    var arr = Array.isArray(raw) ? raw : (raw.senders || raw.devices || []);
+    state.senders = arr.map(normalizeSender).filter(function(s){
+      return s.deviceId && (s.pairedReceivers === null || s.pairedReceivers > 0);
+    });
+    renderDevices();
+    return state.senders;
+  });
+}
+
+function receiverMe(){
+  if (state.receiverDeviceId && state.deviceToken && state.receiverMeAt && Date.now() - state.receiverMeAt < 60000) {
+    return Promise.resolve({receiverDeviceId: state.receiverDeviceId, deviceToken: state.deviceToken});
+  }
+  return request('/receiver/me').then(function(raw){
+    if (raw.receiverDeviceId) state.receiverDeviceId = raw.receiverDeviceId;
+    if (raw.deviceToken) state.deviceToken = raw.deviceToken;
+    state.receiverMeAt = Date.now();
+    return raw;
+  }).catch(function(){ return null; });
+}
+
+/* ---------- Shared Socket.IO + Per-Device Signaling ---------- */
+function setSyncBanner(mode, text){
+  var elSync = $('syncText');
+  elSync.textContent = text;
+  elSync.className = 'syncPill' + (mode === 'ok' ? ' ok' : (mode === 'warn' ? ' warn' : ''));
+}
+
+function connectPresence(){
+  return ensureSocketIoLoaded().then(function(){
+    return receiverMe();
+  }).then(function(){
+    var token = state.deviceToken || state.accessToken;
+    var deviceId = state.receiverDeviceId || deviceIdForSignIn();
+    if (state.socket && state.socketDeviceId === deviceId) {
+      if (!state.socket.connected) state.socket.connect();
+      return;
+    }
+    if (state.socket) {
+      try { state.socket.disconnect(); } catch (e) {}
+    }
+    if (state.heartbeatTimer) {
+      clearInterval(state.heartbeatTimer);
+      state.heartbeatTimer = null;
+    }
+    var opts = {
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 300,
+      reconnectionDelayMax: 3000,
+      timeout: 10000,
+      auth: {token: token, deviceId: deviceId, role: 'receiver', accountRole: state.accountRole}
+    };
+    var socket = SERVER_ORIGIN ? window.io(SERVER_ORIGIN, opts) : window.io(opts);
+    state.socket = socket;
+    state.socketToken = token;
+    state.socketDeviceId = deviceId;
+
+    socket.on('connect', function(){
+      setSyncBanner('ok', '● Synced');
+      socket.emit('presence_heartbeat', {});
+      var reconnected = state.socketConnectedOnce;
+      state.socketConnectedOnce = true;
+      listSenders().then(function(){
+        autoResumePlaying();
+        if (state.pageFresh) {
+          sendReceiverConnected();
+        } else if (reconnected) {
+          Object.keys(state.cards).forEach(function(id){
+            var d = state.cards[id];
+            if (d.approved || d.awaiting) {
+              sendReceiverConnectedTo(d);
+              if (d.approved) {
+                sendPlayCommands(d);
+                setTimeout(function(){ if (d.approved && !streamHealthy(d)) sendReconnectRequest(d); }, 400);
+                if (!d.remoteStream) kickStreamRetry(d);
+              }
+            }
+          });
+        }
+      }).catch(function(){});
+    });
+
+    socket.on('disconnect', function(){ setSyncBanner('warn', '○ Syncing…'); });
+    socket.on('connect_error', function(){ setSyncBanner('warn', '↻ Reconnecting…'); });
+    socket.on('signal:error', function(p){ handleSignalError(null, p); });
+
+    state.heartbeatTimer = setInterval(function(){
+      if (socket.connected) socket.emit('presence_heartbeat', {});
+    }, 5000);
+
+    socket.on('device_online', function(p){ applyPresence(p.deviceId, true); });
+    socket.on('device_offline', function(p){ applyPresence(p.deviceId, false); });
+    socket.on('device_telemetry', function(p){
+      if (!p) return;
+      state.senders.forEach(function(s){
+        if (s.deviceId === p.deviceId) {
+          if (typeof p.batteryLevel === 'number') s.batteryLevel = p.batteryLevel;
+          if (typeof p.isCharging === 'boolean') s.isCharging = p.isCharging;
+          if (p.lastSyncAt) s.lastSyncAt = p.lastSyncAt;
+          s.online = true;
+        }
+      });
+      renderDevices();
+    });
+    socket.on('pairing_approved', function(){ listSenders().catch(function(){}); });
+    socket.on('session_approved', function(p){ onApproved(p); });
+    socket.on('session_created', function(p){ onApproved(p); });
+    socket.on('session_denied', function(p){
+      var d = cardFromPayload(p);
+      if (!d) return;
+      var rid = p && p.request && (p.request.requestId || p.request.id);
+      if (rid && d.pendingRequestId && rid !== d.pendingRequestId) return;
+      if (rid && !d.pendingRequestId && d.supersededRequests && d.supersededRequests[rid]) return;
+      if (!d.awaiting && !d.playMode) return;
+      d.awaiting = false;
+      d.approved = false;
+      setError(d.sender.name + ': request denied or expired. Tap Play to try again.');
+      renderCard(d);
+    });
+    socket.on('session_ended', function(p){
+      var sid = (p && p.session && p.session.id) || (p && p.sessionId) || null;
+      if (sid && state.ignoredEndedSessions[sid]) return;
+      var d = cardFromPayload(p);
+      if (!d && sid) {
+        Object.keys(state.cards).forEach(function(id){
+          if (state.cards[id].sessionId === sid) d = state.cards[id];
+        });
+      }
+      if (!d) return;
+      if (sid && d.sessionId && sid !== d.sessionId) return;
+      if (d.awaiting) return;
+      stopStream(d, 'Sender ended the session.');
+    });
+    socket.on('webrtc_offer', function(p){ if (validEnvelope(p)) onOffer(p); });
+    socket.on('ice_candidate', function(p){ if (validEnvelope(p)) onIce(p); });
+    socket.on('camera_control', function(p){ if (p && p.message) setError(p.message); });
+    socket.on('audio_control', function(p){ if (p && p.message) setError(p.message); });
+  });
+}
+
+function cardFromPayload(p){
+  if (!p) return null;
+  var id = (p.request && (p.request.senderDeviceId || p.request.senderId))
+    || (p.session && p.session.senderId)
+    || p.senderDeviceId
+    || p.from
+    || null;
+  return id ? cardFor(id) : null;
+}
+
+function applyPresence(deviceId, online){
+  state.senders.forEach(function(s){ if (s.deviceId === deviceId) s.online = online; });
+  renderDevices();
+  if (online) listSenders().catch(function(){});
+}
+
+function completeAuthAndEnter(raw){
+  var root = (raw && raw.tokens) ? Object.assign({}, raw, raw.tokens) : raw;
+  state.accessToken = root.accessToken || root.token;
+  state.refreshToken = root.refreshToken || null;
+  var user = raw.account || raw.user || {};
+  state.accountRole = raw.accountRole || raw.role || user.accountRole || user.role || 'super_admin';
+  state.receiverDeviceId = user.receiverDeviceId || raw.receiverDeviceId || null;
+  state.authed = true;
+
+  show($('authGate'), false);
+  show($('appShell'), true);
+  startBackgroundLoops();
+
+  return listSenders()
+    .then(function(){ return connectPresence(); })
+    .catch(function(err){ setError(err.message || 'Connecting to server…'); });
+}
+
+/* Authenticate using gate 0001/0001 (mapped cleanly to backend account) or real non-admin sub-receiver credentials */
+function performPortalLogin(id, pass){
+  var devId = deviceIdForSignIn();
+  var reqLogin = function(rid, pwd){
+    return rawRequest('/auth/receiver/login', {
+      method: 'POST',
+      auth: false,
+      body: {receiverId: rid, password: pwd, deviceId: devId}
+    });
+  };
+  if (id === '0001' && pass === '0001') {
+    return reqLogin('admin', 'admin').catch(function(err){
+      if (err && (err.status === 401 || err.status === 403)) {
+        return reqLogin('0001', '0001');
+      }
+      throw err;
+    });
+  }
+  return reqLogin(id, pass);
+}
+
+function startBackgroundLoops(){
+  if (!state.pollTimer) {
+    state.pollTimer = setInterval(function(){
+      if (state.authed && state.accessToken) listSenders().catch(function(){});
+    }, 2000);
+  }
+  if (!state.awaitTimer) {
+    state.awaitTimer = setInterval(function(){
+      if (!state.authed) return;
+      Object.keys(state.cards).forEach(function(id){
+        var d = state.cards[id];
+        if (d.awaiting && d.playMode && d.awaitingSince && Date.now() - d.awaitingSince > 3000 && d.awaitingRetries < 6) {
+          d.awaitingRetries++;
+          d.awaitingSince = Date.now();
+          setNotice(d.sender.name + ': reconnecting… retrying request (' + d.awaitingRetries + ').');
+          sendReceiverConnectedTo(d);
+          var m = d.playMode;
+          d.awaiting = false;
+          if (d.pendingRequestId) {
+            d.supersededRequests = d.supersededRequests || {};
+            d.supersededRequests[d.pendingRequestId] = Date.now();
+            d.pendingRequestId = null;
+          }
+          d.autoReplaying = true;
+          play(d, m);
+          d.autoReplaying = false;
+          return;
+        }
+        if (!d.awaiting || !d.pendingRequestId || !state.accessToken) return;
+        request('/sessions/requests').then(function(raw){
+          var arr = (raw && raw.requests) || [];
+          var mine = arr.filter(function(r){ return (r.requestId || r.id) === d.pendingRequestId; })[0];
+          if (!mine) return;
+          if (mine.status === 'approved') {
+            onApproved({request: mine, sessionId: mine.sessionId}, d);
+          } else if (mine.status === 'denied' || mine.status === 'expired' || mine.status === 'stopped') {
+            d.awaiting = false;
+            setError(d.sender.name + ': request denied or expired. Tap Play to try again.');
+            renderCard(d);
+          }
+        }).catch(function(){});
+      });
+    }, 3000);
+  }
+}
+
+function stopBackgroundLoops(){
+  if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+  if (state.awaitTimer) { clearInterval(state.awaitTimer); state.awaitTimer = null; }
+  if (state.heartbeatTimer) { clearInterval(state.heartbeatTimer); state.heartbeatTimer = null; }
+}
+
+function signOut(){
+  state.authed = false;
+  stopBackgroundLoops();
+  Object.keys(state.cards).forEach(function(id){
+    stopStream(state.cards[id], null);
+  });
+  state.cards = {};
+  state.senders = [];
+  if (state.socket) {
+    try { state.socket.disconnect(); } catch (e) {}
+    state.socket = null;
+  }
+  state.accessToken = null;
+  state.refreshToken = null;
+  state.deviceToken = null;
+  state.socketConnectedOnce = false;
+  state.pageFresh = true;
+  try {
+    sessionStorage.removeItem('quiweWebPortalUser');
+    sessionStorage.removeItem('quiweWebPortalPass');
+    localStorage.removeItem('quiweWebPortalUser');
+    localStorage.removeItem('quiweWebPortalPass');
+  } catch (e) {}
+  $('deviceGrid').innerHTML = '';
+  show($('addPanel'), false);
+  setNotice('');
+  setError('');
+  setLoginError('');
+  $('loginPass').value = '';
+  show($('appShell'), false);
+  show($('authGate'), true);
+}
+
+/* ---------- 6-Digit Pairing OTP Panel ---------- */
+function generateAddCode(){
+  setError('');
+  show($('codeSpinner'), true);
+  show($('codeShown'), false);
+  show($('codeExpired'), false);
+  return retry(function(){
+    return request('/receiver/pairing-code', {method:'POST', body:{deviceName:'Receiver', platform:'web'}});
+  }).then(function(raw){
+    var code = raw.code || raw.pairingCode;
+    if (!code) throw new Error('Server did not return a pairing code.');
+    state.addCode = code;
+    state.codeTotalSeconds = raw.expiresAt
+      ? Math.max(1, Math.round((Date.parse(raw.expiresAt) - Date.now()) / 1000))
+      : (raw.expiresInSeconds || 120);
+    state.codeSecondsLeft = state.codeTotalSeconds;
+    if (raw.receiverDeviceId) state.receiverDeviceId = raw.receiverDeviceId;
+    if (raw.deviceToken) {
+      state.deviceToken = raw.deviceToken;
+      if (!state.socket || !state.socket.connected) connectPresence();
+    }
+    var row = $('otpRow');
+    row.innerHTML = '';
+    code.split('').forEach(function(ch){
+      var box = el('div', 'otpBox');
+      var span = el('span', 'otpDigit', ch);
+      box.appendChild(span);
+      row.appendChild(box);
+    });
+    show($('codeSpinner'), false);
+    show($('codeShown'), true);
+    setNotice('Enter code ' + code + ' in Quiwe on your phone and tap Connect.');
+    tickCode();
+  }).catch(function(err){
+    show($('codeSpinner'), false);
+    setError(err.message || 'Could not generate pairing code. Try again.');
+  });
+}
+
+function tickCode(){
+  if (!state.addCode) return;
+  if (state.codeSecondsLeft <= 0) {
+    show($('codeShown'), false);
+    show($('codeExpired'), true);
+    return;
+  }
+  var m = Math.floor(state.codeSecondsLeft / 60);
+  var s = String(state.codeSecondsLeft % 60).padStart(2, '0');
+  $('codeExpiry').textContent = 'Expires in ' + m + ':' + s + ' · single-use key';
+  var pct = Math.max(0, Math.min(100, (state.codeSecondsLeft / (state.codeTotalSeconds || 120)) * 100));
+  $('codeBarFill').style.width = pct + '%';
+}
+
+setInterval(function(){
+  if (state.addCode && state.codeSecondsLeft > 0) {
+    state.codeSecondsLeft--;
+    tickCode();
+  }
+}, 1000);
+
+/* ---------- Per-Card Stream & WebRTC Logic ---------- */
+function handleSignalError(d, p){
+  var err = (p && p.error) || '';
+  if (!d) {
+    var live = Object.keys(state.cards).map(function(id){ return state.cards[id]; })
+      .filter(function(c){ return c.playMode && !c.awaiting; });
+    if (live.length === 1) d = live[0];
+    else return;
+  }
+  if ((err === 'no_active_session' || err === 'invalid_session' || err === 'remote_camera_not_allowed' || err === 'permission_denied') && d.playMode && !d.awaiting) {
+    if (Date.now() - d.lastFreshRequestAt < 15000) return;
+    d.lastFreshRequestAt = Date.now();
+    d.approved = false;
+    d.approvedMode = null;
+    d.sessionId = null;
+    d.approvedAt = 0;
+    setNotice(d.sender.name + ': refreshing session permissions…');
+    play(d, d.playMode);
+    return;
+  }
+  if (err && err !== 'replayed_nonce') {
+    setError(d.sender.name + ': stream signal failed (' + err + '). Retrying…');
+  }
+}
+
+function sendReconnectRequest(d){
+  if (!state.socket) return;
+  var payload = {from: state.receiverDeviceId || deviceIdForSignIn(), to: d.id, sessionId: d.sessionId || undefined};
+  Object.assign(payload, envelope());
+  state.socket.emit('reconnect_request', payload, function(){});
+}
+
+function sendReceiverConnectedTo(d){
+  if (!state.socket || !state.socket.connected) return;
+  var payload = {from: state.receiverDeviceId || deviceIdForSignIn(), to: d.id};
+  Object.assign(payload, envelope());
+  state.socket.emit('receiver_connected', payload, function(){});
+}
+
+function sendReceiverConnected(){
+  Object.keys(state.cards).forEach(function(id){ sendReceiverConnectedTo(state.cards[id]); });
+}
+
+function scheduleApprovedReconnect(d){
+  if (d.refreshRecoveryDone) return;
+  var at = d.approvedAt || Date.now();
+  setTimeout(function(){
+    if (!d.approved || d.approvedAt !== at) return;
+    if (streamHealthy(d)) { d.refreshRecoveryDone = true; return; }
+    if (d.playMode === 'video' && d.remoteStream && d.framesDecoded > 0) return;
+    sendPlayCommands(d);
+    setTimeout(function(){ if (d.approved && !streamHealthy(d)) sendReconnectRequest(d); }, 900);
+  }, 1200);
+}
+
+function sendPlayCommands(d){
+  if (d.playMode === 'video') sendCommand(d, 'VIDEO_ON', d.quality);
+  else sendCommand(d, 'AUDIO_ON');
+}
+
+function kickStreamRetry(d){
+  if (d.streamRetryTimer || streamHealthy(d) || d.remoteStream) return;
+  var tick = function(){
+    if (!d.approved || streamHealthy(d) || d.remoteStream) {
+      stopStreamRetry(d);
+      renderCard(d);
+      return;
+    }
+    if (Date.now() < d.switchGraceUntil) return;
+    if (d.approvedAt && Date.now() - d.approvedAt < 1500) return;
+    d.retryTick = (d.retryTick || 0) + 1;
+    if (d.retryTick % 2 === 1) sendPlayCommands(d);
+    else sendReconnectRequest(d);
+    if (d.approvedAt && Date.now() - d.approvedAt > 18000 && d.noStreamCycles < 3) {
+      d.noStreamCycles++;
+      var m = d.playMode;
+      setNotice(d.sender.name + ': no media received yet — restarting connection attempt ' + d.noStreamCycles + '…');
+      stopStreamRetry(d);
+      endSession(d, null);
+      d.autoReplaying = true;
+      play(d, m);
+      d.autoReplaying = false;
+      return;
+    }
+    renderCard(d);
+  };
+  d.streamRetryTimer = setInterval(tick, 3000);
+  setTimeout(tick, 1500);
+}
+
+function stopStreamRetry(d){
+  if (d.streamRetryTimer) {
+    clearInterval(d.streamRetryTimer);
+    d.streamRetryTimer = null;
+  }
+}
+
+function streamHealthy(d){
+  if (!d.remoteStream) return false;
+  if (d.playMode !== 'video') return true;
+  return d.framesDecoded > 0 && d.framesAdvanceAt && Date.now() - d.framesAdvanceAt < 6000;
+}
+
+function trackDiag(d){
+  if (!d.remoteStream) return 'tracks: none';
+  return 'tracks: ' + d.remoteStream.getTracks().map(function(t){
+    return t.kind + ':' + t.readyState + (t.muted ? '/muted' : '') + (t.enabled ? '' : '/off');
+  }).join(' ');
+}
+
+function updateDiag(d){
+  if (!d.els.diag) return;
+  var pc = d.pc, v = d.els.video;
+  d.els.diag.textContent =
+    'ICE: ' + (pc ? pc.iceConnectionState : '-')
+    + ' · Peer: ' + (pc ? pc.connectionState : '-')
+    + ' · ' + trackDiag(d)
+    + ' · Video: ' + Math.round(d.videoBytes / 1024) + ' KB (' + d.framesDecoded + ' frames)'
+    + ' · Audio: ' + Math.round(d.audioBytes / 1024) + ' KB'
+    + ' · Cam: ' + (d.cameraFacing || '-')
+    + ' · State: ' + (v.paused ? 'paused' : 'playing') + (v.muted ? '/muted' : '/sound-on')
+    + ' · ' + v.videoWidth + '×' + v.videoHeight;
+}
+
+function startDiag(d){
+  if (d.diagTimer) return;
+  d.diagTimer = setInterval(function(){
+    updateDiag(d);
+    if (d.pc && d.pc.getStats) {
+      d.pc.getStats().then(function(stats){
+        stats.forEach(function(r){
+          if (r.type === 'inbound-rtp' && r.kind === 'video') {
+            d.framesDecoded = r.framesDecoded || 0;
+            d.videoBytes = r.bytesReceived || 0;
+            if (d.framesDecoded > d.lastFramesSeen) {
+              d.lastFramesSeen = d.framesDecoded;
+              d.framesAdvanceAt = Date.now();
+            }
+          }
+          if (r.type === 'inbound-rtp' && r.kind === 'audio') {
+            d.audioBytes = r.bytesReceived || 0;
+          }
+        });
+        updateDiag(d);
+      }).catch(function(){});
+    }
+    var noFrames = d.framesDecoded === 0 && d.connectedAt && Date.now() - d.connectedAt > 3500;
+    var frozen = d.framesDecoded > 0 && d.framesAdvanceAt && Date.now() - d.framesAdvanceAt > 6000;
+    if (d.approved && d.playMode === 'video' && d.remoteStream && (noFrames || frozen)
+      && Date.now() > d.switchGraceUntil && Date.now() - d.lastRecoveryAt > 6000 && d.recoveryCycles < 12) {
+      d.lastRecoveryAt = Date.now();
+      d.recoveryCycles++;
+      if (d.cameraFacing === 'rear' && d.rearDefaultApplied) d.rearFailures++;
+      setNotice(d.sender.name + ': ' + (frozen ? 'video stalled — ' : 'waiting for frames — ')
+        + 'restarting sender camera (' + d.recoveryCycles + ')…');
+      if (noFrames && d.videoBytes === 0 && d.audioBytes === 0) sendReconnectRequest(d);
+      else if (d.recoveryCycles % 2 === 0) sendReconnectRequest(d);
+      else if (d.recoveryCycles >= 5) sendCommand(d, 'VIDEO_ON', d.quality);
+      else {
+        var want = d.desiredFacing === 'front' ? 'front' : 'rear';
+        d.cameraFacing = want;
+        d.pendingRearDefault = false;
+        d.rearDefaultApplied = (want === 'rear');
+        applyMirror(d, want !== 'rear');
+        sendCommand(d, want === 'front' ? 'CAMERA_FRONT' : 'CAMERA_BACK', d.quality);
+      }
+      d.switchGraceUntil = Date.now() + 10000;
+      d.framesAdvanceAt = Date.now();
+      d.healthySince = 0;
+    }
+    if (d.approved && d.playMode === 'video' && d.remoteStream && (noFrames || frozen) && d.recoveryCycles >= 6 && !d.recoveryExhausted) {
+      d.recoveryExhausted = true;
+      setNotice(d.sender.name + ': video still unresponsive — try tapping Stop and Play Video again.');
+    }
+    if (streamHealthy(d) && !frozen) {
+      if (!d.healthySince) d.healthySince = Date.now();
+      if (Date.now() - d.healthySince > 15000 && !d.pendingRearDefault && d.recoveryCycles > 0) {
+        d.recoveryCycles = 0;
+        d.recoveryExhausted = false;
+      }
+    } else {
+      d.healthySince = 0;
+    }
+  }, 2000);
+}
+
+function primeAudio(d){
+  var v = d.els.video;
+  if (d.userMuted) return;
+  v.muted = false;
+  v.volume = 1;
+  try {
+    var p = v.play();
+    if (p && p.catch) p.catch(function(){});
+  } catch (e) {}
+}
+
+function unmuteCard(d){
+  d.userMuted = false;
+  var v = d.els.video;
+  v.muted = false;
+  v.volume = 1;
+  var p = null;
+  try { p = v.play(); } catch (e) {}
+  if (p && p.then) p.then(function(){ renderCard(d); }).catch(function(){ renderCard(d); });
+  renderCard(d);
+}
+
+function toggleMute(d){
+  if (d.els.video.muted) {
+    unmuteCard(d);
+  } else {
+    d.userMuted = true;
+    d.els.video.muted = true;
+    renderCard(d);
+  }
+}
+
+function toggleVideoOff(d){
+  if (!d.approved) {
+    setNotice(d.sender.name + ': tap Play Video first.');
+    return;
+  }
+  if (d.videoOffByUser) {
+    d.videoOffByUser = false;
+    d.playMode = 'video';
+    d.cameraFacing = d.desiredFacing || 'rear';
+    d.rearDefaultApplied = d.cameraFacing === 'rear';
+    d.framesAdvanceAt = Date.now();
+    d.recoveryCycles = 0;
+    d.lastRecoveryAt = 0;
+    d.switchGraceUntil = 0;
+    sendCommand(d, 'VIDEO_ON', d.quality);
+    setTimeout(function(){ if (d.approved && !d.videoOffByUser && !streamHealthy(d)) sendReconnectRequest(d); }, 900);
+    if (!d.remoteStream) kickStreamRetry(d);
+    setNotice(d.sender.name + ': camera video resumed.');
+  } else {
+    d.videoOffByUser = true;
+    sendCommand(d, 'VIDEO_OFF', d.quality);
+    setNotice(d.sender.name + ': video paused — audio continues.');
+  }
+  renderCard(d);
+}
+
+function applyMirror(d, on){
+  d.els.video.classList.toggle('mirrorFix', !!on);
+  d.els.mirror.classList.toggle('active', !!on);
+  d.els.mirror.title = on ? 'Mirror: ON (straight view)' : 'Mirror: OFF';
+}
+
+function captureSnapshot(d){
+  var v = d.els.video;
+  if (!v || !v.videoWidth || !v.videoHeight) return;
+  try {
+    var canvas = document.createElement('canvas');
+    canvas.width = v.videoWidth;
+    canvas.height = v.videoHeight;
+    var ctx = canvas.getContext('2d');
+    if (v.classList.contains('mirrorFix')) {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+    var a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'quiwe-' + d.sender.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setNotice('Snapshot saved from ' + d.sender.name + '.');
+  } catch (e) {
+    setError('Could not capture snapshot.');
+  }
+}
+
+function fullscreenCard(d){
+  var w = d.els.wrap, v = d.els.video;
+  var req = w.requestFullscreen || w.webkitRequestFullscreen || v.requestFullscreen || v.webkitRequestFullscreen;
+  if (!req) return;
+  var target = (w.requestFullscreen || w.webkitRequestFullscreen) ? w : v;
+  var p;
+  try { p = req.call(target, {navigationUI:'hide'}); }
+  catch (e) { try { p = req.call(target); } catch (e2) {} }
+  var lock = function(){
+    if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});
+  };
+  if (p && p.then) p.then(lock).catch(lock);
+  else setTimeout(lock, 300);
+}
+
+function cameraTap(d, f){
+  d.cameraFacing = f;
+  d.desiredFacing = f;
+  d.rearFailures = 0;
+  d.recoveryExhausted = false;
+  d.videoOffByUser = false;
+  applyMirror(d, f !== 'rear');
+  d.framesAdvanceAt = Date.now();
+  d.recoveryCycles = 0;
+  d.lastRecoveryAt = Date.now();
+  d.switchGraceUntil = Date.now() + 12000;
+  d.pendingRearDefault = false;
+  d.rearDefaultApplied = (f === 'rear');
+  if (!d.approved || d.approvedMode !== 'video') {
+    play(d, 'video');
+    if (f === 'front') {
+      d.desiredFacing = 'front';
+      d.cameraFacing = 'front';
+      applyMirror(d, true);
+    }
+    renderCard(d);
+    return;
+  }
+  sendCommand(d, f === 'front' ? 'CAMERA_FRONT' : 'CAMERA_BACK', d.quality);
+  renderCard(d);
+}
+
+function loadPlaying(){
+  try {
+    return JSON.parse(localStorage.getItem('quiweWebPlaying') || localStorage.getItem('quickshareWebPlaying') || '{}');
+  } catch (e) {
+    return {};
+  }
+}
+
+function savePlaying(d, mode){
+  try {
+    var m = loadPlaying();
+    if (mode) m[d.id] = mode;
+    else delete m[d.id];
+    localStorage.setItem('quiweWebPlaying', JSON.stringify(m));
+  } catch (e) {}
+}
+
+function autoResumePlaying(){
+  var m = loadPlaying();
+  Object.keys(m).forEach(function(id){
+    var d = state.cards[id];
+    if (d && d.sender && !d.playMode && !d.awaiting && !d.approved && Date.now() - (d.lastAutoResumeAt || 0) > 20000) {
+      d.lastAutoResumeAt = Date.now();
+      play(d, m[id]);
+    }
+  });
+}
+
+function play(d, mode){
+  d.playGeneration++;
+  primeAudio(d);
+  savePlaying(d, mode);
+  if (!d.autoReplaying) d.noStreamCycles = 0;
+  sendReceiverConnectedTo(d);
+  d.playMode = mode;
+  d.videoOffByUser = false;
+  setError('');
+
+  if (mode === 'video') {
+    d.cameraFacing = 'rear';
+    d.desiredFacing = 'rear';
+    d.rearFailures = 0;
+    d.recoveryExhausted = false;
+    d.pendingRearDefault = false;
+    d.rearDefaultApplied = true;
+    applyMirror(d, false);
+    d.framesAdvanceAt = d.framesAdvanceAt || Date.now();
+  }
+
+  var perms = mode === 'video'
+    ? {audio: true, video: true, cameraSwitch: true}
+    : {audio: true, video: false, cameraSwitch: false};
+
+  var modeSwitch = false;
+  if (d.approved && d.approvedMode && d.approvedMode !== mode) {
+    modeSwitch = true;
+    endSession(d, null);
+    d.playMode = mode;
+    if (mode === 'video') {
+      d.cameraFacing = 'rear';
+      d.desiredFacing = 'rear';
+      d.rearDefaultApplied = true;
+    }
+  }
+
+  if (d.approved && d.approvedMode === mode) {
+    sendPlayCommands(d);
+    if (!streamHealthy(d)) {
+      setTimeout(function(){ if (d.approved && !streamHealthy(d)) sendReconnectRequest(d); }, 900);
+    }
+    if (!d.remoteStream) kickStreamRetry(d);
+    else { d.lastRecoveryAt = 0; d.switchGraceUntil = 0; }
+    renderCard(d);
+    return;
+  }
+
+  if (state.pageFresh) {
+    state.pageFresh = false;
+    Object.keys(state.cards).forEach(function(id){
+      var c = state.cards[id];
+      c.refreshRecoveryDone = false;
+      c.sessionId = null;
+      c.pendingRequestId = null;
+      c.approvedAt = 0;
+      c.pendingOffer = null;
+      c.pendingIce = [];
+      c.lastAnsweredSdp = null;
+      if (c.pc) { try { c.pc.close(); } catch (e) {} c.pc = null; }
+      c.remoteStream = null;
+      c.dataChannel = null;
+      if (c.els.video) c.els.video.srcObject = null;
+    });
+    sendReceiverConnected();
+  }
+
+  d.awaiting = true;
+  d.awaitingSince = Date.now();
+  renderCard(d);
+  var gen = d.playGeneration;
+
+  var startRequest = function(){
+    var waitStop = d.stopPromise || Promise.resolve();
+    var sinceStop = Date.now() - (d.lastStopAt || 0);
+    if (sinceStop < 1200) {
+      waitStop = waitStop.then(function(){
+        return new Promise(function(res){ setTimeout(res, 1200 - sinceStop); });
+      });
+    }
+    waitStop.then(function(){
+      if (gen !== d.playGeneration || !d.awaiting) return null;
+      return receiverMe();
+    }).then(function(){
+      if (!state.socket || !state.socket.connected) return connectPresence();
+    }).then(function(){
+      if (gen !== d.playGeneration || !d.awaiting) return null;
+      return request('/sessions/request', {method:'POST', body:{senderDeviceId: d.id, permissions: perms}});
+    }).then(function(raw){
+      if (!raw || gen !== d.playGeneration) return;
+      var req = raw.request || raw;
+      d.pendingRequestId = req.requestId || req.id || null;
+      if (req.sessionId) d.sessionId = req.sessionId;
+      if (raw.receiverDeviceId) state.receiverDeviceId = raw.receiverDeviceId;
+      if (raw.deviceToken && raw.deviceToken !== state.deviceToken) {
+        state.deviceToken = raw.deviceToken;
+      }
+      if (req.status === 'approved') {
+        onApproved(raw, d);
+      } else if (req.status === 'denied') {
+        d.awaiting = false;
+        setError(d.sender.name + ': sender denied or request expired. Tap Play to try again.');
+      } else {
+        setNotice(d.sender.name + ': connecting… stream will start automatically.');
+      }
+      renderCard(d);
+    }).catch(function(err){
+      d.awaiting = false;
+      setError(d.sender.name + ': ' + (err.message || 'Session request failed.'));
+      renderCard(d);
+    });
+  };
+  if (modeSwitch) setTimeout(startRequest, 150);
+  else startRequest();
+}
+
+function onApproved(p, knownCard){
+  p = p || {};
+  var d = knownCard || cardFromPayload(p);
+  if (!d && p.session && p.session.id) {
+    Object.keys(state.cards).forEach(function(id){
+      if (state.cards[id].sessionId === p.session.id) d = state.cards[id];
+    });
+  }
+  if (!d) return;
+  var req = p.request || {};
+  var rid = req.requestId || req.id;
+  if (!d.playMode && !d.awaiting) return;
+  if (rid && d.pendingRequestId && rid !== d.pendingRequestId && !d.awaiting) return;
+  d.awaitingRetries = 0;
+  d.sessionId = (p.session && p.session.id) || req.sessionId || p.sessionId || d.sessionId;
+  d.awaiting = false;
+  d.approved = true;
+  d.approvedMode = d.playMode;
+  if (!d.approvedAt) d.approvedAt = Date.now();
+  if (d.playMode === 'audio') {
+    sendCommand(d, 'VIDEO_OFF', d.quality);
+    setNotice(d.sender.name + ': ● Live — audio only (camera is off on Sender).');
+  } else if (d.remoteStream) {
+    sendPlayCommands(d);
+  }
+  scheduleApprovedReconnect(d);
+  if (!d.remoteStream) kickStreamRetry(d);
+  if (d.pendingOffer) {
+    var o = d.pendingOffer;
+    d.pendingOffer = null;
+    answerOffer(d, o);
+  }
+  renderCard(d);
+}
+
+function sendCommand(d, command, quality){
+  var payload = {
+    type: 'control',
+    command: command,
+    quality: quality,
+    from: state.receiverDeviceId || deviceIdForSignIn(),
+    to: d.id,
+    sessionId: d.sessionId || undefined
+  };
+  Object.assign(payload, envelope());
+  if (d.dataChannel && d.dataChannel.readyState === 'open') {
+    try { d.dataChannel.send(JSON.stringify(payload)); return; } catch (e) {}
+  }
+  if (!state.socket) return;
+  var event = (command === 'AUDIO_ON' || command === 'AUDIO_OFF') ? 'audio_control' : 'camera_control';
+  state.socket.emit(event, payload, function(res){
+    if (res && res.ok === false) handleSignalError(d, res);
+  });
+}
+
+function ensurePeer(d){
+  if (d.pc && d.pc.connectionState !== 'closed' && d.pc.connectionState !== 'failed') return d.pc;
+  var pc = new RTCPeerConnection({
+    iceServers: ICE_SERVERS,
+    iceCandidatePoolSize: 4,
+    iceTransportPolicy: 'all',
+    bundlePolicy: 'max-bundle',
+    rtcpMuxPolicy: 'require'
+  });
+  d.pc = pc;
+  d.framesDecoded = 0;
+  d.lastFramesSeen = 0;
+  d.framesAdvanceAt = 0;
+  d.connectedAt = 0;
+  d.healthySince = 0;
+
+  pc.ontrack = function(ev){
+    var stream = d.remoteStream || new MediaStream();
+    stream.getTracks().forEach(function(t){
+      if (t.kind === ev.track.kind && t.id !== ev.track.id) stream.removeTrack(t);
+    });
+    if (!stream.getTracks().some(function(t){ return t.id === ev.track.id; })) {
+      stream.addTrack(ev.track);
+    }
+    d.remoteStream = stream;
+    if (!d.connectedAt) d.connectedAt = Date.now();
+    var v = d.els.video;
+    if (v.srcObject !== stream) v.srcObject = stream;
+    else if (ev.track.kind === 'video') { v.srcObject = null; v.srcObject = stream; }
+    v.volume = 1;
+    ev.track.enabled = true;
+
+    var tryPlay = function(){
+      if (!d.userMuted) v.muted = false;
+      v.volume = 1;
+      var p = null;
+      try { p = v.play(); } catch (e) { p = Promise.reject(e); }
+      (p || Promise.resolve()).then(function(){
+        renderCard(d);
+      }).catch(function(){
+        v.muted = true;
+        v.volume = 1;
+        var mp = null;
+        try { mp = v.play(); } catch (e) {}
+        if (mp && mp.catch) mp.catch(function(){});
+        if (!d.userMuted) setNotice(d.sender.name + ': 🔇 autoplay muted by browser — click the microphone icon on the video to unmute.');
+        renderCard(d);
+      });
+    };
+
+    tryPlay();
+    ev.track.onunmute = tryPlay;
+    ev.track.onended = function(){ updateDiag(d); };
+    d.approved = true;
+    d.awaiting = false;
+    d.noStreamCycles = 0;
+    startDiag(d);
+    updateDiag(d);
+    stopStreamRetry(d);
+    setNotice(d.sender.name + ': ' + (d.playMode === 'video' && ev.track.kind !== 'video'
+      ? '● Connected — waiting for camera video…'
+      : '● Live — stream connected.'));
+    renderCard(d);
+  };
+
+  pc.ondatachannel = function(ev){ d.dataChannel = ev.channel; };
+  pc.onicecandidate = function(ev){
+    if (!ev.candidate || !state.socket) return;
+    var payload = {
+      from: state.receiverDeviceId || deviceIdForSignIn(),
+      to: d.id,
+      sessionId: d.sessionId || undefined,
+      candidate: ev.candidate.toJSON ? ev.candidate.toJSON() : ev.candidate
+    };
+    Object.assign(payload, envelope());
+    state.socket.emit('ice_candidate', payload);
+  };
+  pc.onconnectionstatechange = function(){
+    if (pc.connectionState === 'failed') {
+      setError(d.sender.name + ': stream connection failed. Tap Stop, then Play again.');
+    }
+    renderCard(d);
+  };
+  return pc;
+}
+
+function onOffer(p){
+  var d = cardFor(p.from);
+  if (!d) return;
+  var sdp = p.sdp || (typeof p.payload === 'string' ? p.payload : (p.payload && p.payload.sdp));
+  if (!sdp) {
+    setError(d.sender.name + ': sender offer contained no SDP. Tap Stop, then Play again.');
+    return;
+  }
+  p._sdp = sdp;
+  if (!d.playMode && !d.approved) {
+    d.pendingOffer = p;
+    setNotice(d.sender.name + ' is live. Tap Play Video or Audio Only.');
+    return;
+  }
+  answerOffer(d, p);
+}
+
+function answerOffer(d, p){
+  var run = function(){ return answerOfferNow(d, p); };
+  d.answerQueue = (d.answerQueue || Promise.resolve()).then(run, run);
+}
+
+function teardownPeer(d){
+  if (d.pc) { try { d.pc.close(); } catch (e) {} }
+  d.pc = null;
+  d.dataChannel = null;
+  d.remoteStream = null;
+  d.pendingIce = [];
+  d.lastAnsweredSdp = null;
+  d.connectedAt = 0;
+  d.framesDecoded = 0;
+  d.lastFramesSeen = 0;
+  d.videoBytes = 0;
+  d.audioBytes = 0;
+  if (d.els.video) d.els.video.srcObject = null;
+  renderCard(d);
+}
+
+function answerOfferNow(d, p){
+  var pc = ensurePeer(d);
+  if (d.lastAnsweredSdp === p._sdp && pc.signalingState === 'stable') return;
+  if (pc.signalingState === 'have-local-offer') {
+    teardownPeer(d);
+    pc = ensurePeer(d);
+  }
+  return pc.setRemoteDescription({type: 'offer', sdp: p._sdp}).then(function(){
+    var queued = d.pendingIce;
+    d.pendingIce = [];
+    queued.forEach(function(c){ pc.addIceCandidate(c).catch(function(){}); });
+    if (pc.signalingState !== 'have-remote-offer') return null;
+    return pc.createAnswer();
+  }).then(function(answer){
+    if (!answer) return;
+    return pc.setLocalDescription(answer).then(function(){
+      d.lastAnsweredSdp = p._sdp;
+      var payload = {
+        type: 'answer',
+        from: state.receiverDeviceId || deviceIdForSignIn(),
+        to: p.from,
+        sessionId: d.sessionId || p.sessionId || undefined,
+        sdp: pc.localDescription.sdp
+      };
+      Object.assign(payload, envelope());
+      if (state.socket) state.socket.emit('webrtc_answer', payload);
+    });
+  }).catch(function(err){
+    var msg = (err && err.message) || '';
+    if (/m-lines|setRemoteDescription|remote offer/i.test(msg) && Date.now() - (d.lastMlineRecoveryAt || 0) > 10000) {
+      d.lastMlineRecoveryAt = Date.now();
+      teardownPeer(d);
+      setError('');
+      setNotice(d.sender.name + ': reconnecting stream with a fresh peer connection…');
+      sendPlayCommands(d);
+      setTimeout(function(){ sendReconnectRequest(d); }, 600);
+      renderCard(d);
+      return;
+    }
+    setError(d.sender.name + ': ' + (msg || 'Could not answer sender offer.'));
+  });
+}
+
+function onIce(p){
+  var d = cardFor(p.from);
+  if (!d) return;
+  var cand = p.candidate || p.payload;
+  if (!cand) return;
+  if (d.pc && d.pc.remoteDescription) d.pc.addIceCandidate(cand).catch(function(){});
+  else d.pendingIce.push(cand);
+}
+
+function endSession(d, msg){
+  var body = {requestId: d.pendingRequestId || undefined, sessionId: d.sessionId || undefined};
+  if (d.sessionId) state.ignoredEndedSessions[d.sessionId] = Date.now();
+  if (d.pendingRequestId) {
+    d.supersededRequests = d.supersededRequests || {};
+    d.supersededRequests[d.pendingRequestId] = Date.now();
+  }
+  d.lastStopAt = Date.now();
+  d.stopPromise = request('/sessions/stop', {method:'POST', body: body})
+    .catch(function(){})
+    .then(function(){ return new Promise(function(res){ setTimeout(res, 400); }); });
+  d.pendingRequestId = null;
+  d.sessionId = null;
+  stopStream(d, msg);
+}
+
+function stopStream(d, msg){
+  stopStreamRetry(d);
+  if (d.diagTimer) { clearInterval(d.diagTimer); d.diagTimer = null; }
+  d.approvedAt = 0;
+  d.connectedAt = 0;
+  d.framesDecoded = 0;
+  d.videoBytes = 0;
+  d.audioBytes = 0;
+  d.recoveryCycles = 0;
+  d.lastFramesSeen = 0;
+  d.framesAdvanceAt = 0;
+  d.lastRecoveryAt = 0;
+  d.switchGraceUntil = 0;
+  d.pendingRearDefault = false;
+  d.rearDefaultApplied = false;
+  d.cameraFacing = 'rear';
+  d.refreshRecoveryDone = false;
+  d.lastFreshRequestAt = 0;
+  d.awaitingSince = 0;
+  d.awaitingRetries = 0;
+  d.videoOffByUser = false;
+  if (d.recording) stopRecording(d);
+  if (d.pc) { try { d.pc.close(); } catch (e) {} }
+  d.pc = null;
+  d.dataChannel = null;
+  d.remoteStream = null;
+  d.pendingOffer = null;
+  d.pendingIce = [];
+  d.lastAnsweredSdp = null;
+  d.approved = false;
+  d.approvedMode = null;
+  d.awaiting = false;
+  d.playMode = null;
+  if (d.els.video) d.els.video.srcObject = null;
+  if (msg) setNotice(d.sender.name + ': ' + msg);
+  renderCard(d);
+}
+
+function toggleRecord(d){
+  if (d.recording) { stopRecording(d); return; }
+  if (!d.remoteStream) {
+    d.els.recordMsg.textContent = 'Start Play Video or Audio Only before recording.';
+    show(d.els.recordMsg, true);
+    return;
+  }
+  try {
+    d.recordChunks = [];
+    d.recorder = new MediaRecorder(d.remoteStream);
+    d.recorder.ondataavailable = function(ev){
+      if (ev.data && ev.data.size) d.recordChunks.push(ev.data);
+    };
+    d.recorder.onstop = function(){
+      var blob = new Blob(d.recordChunks, {type: d.recorder.mimeType || 'video/webm'});
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'quiwe-' + d.sender.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '-'
+        + new Date().toISOString().replace(/[:.]/g, '-') + '.webm';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      d.els.recordMsg.textContent = 'Saved recording to Downloads on this device.';
+      show(d.els.recordMsg, true);
+    };
+    d.recorder.start();
+    d.recording = true;
+    d.recordStartedAt = Date.now();
+    d.els.record.textContent = '⏹ Stop Recording';
+    d.els.record.className = 'danger';
+    d.els.recordMsg.textContent = '● Recording locally…';
+    show(d.els.recordMsg, true);
+    if (d.recTimer) clearInterval(d.recTimer);
+    d.recTimer = setInterval(function(){ renderCard(d); }, 1000);
+    renderCard(d);
+  } catch (err) {
+    d.els.recordMsg.textContent = 'Recording unavailable: ' + (err.message || err);
+    show(d.els.recordMsg, true);
+  }
+}
+
+function stopRecording(d){
+  d.recording = false;
+  d.recordStartedAt = 0;
+  if (d.recTimer) { clearInterval(d.recTimer); d.recTimer = null; }
+  if (d.els.record) {
+    d.els.record.textContent = '⏺ Record Local Clip';
+    d.els.record.className = 'secondary';
+  }
+  if (d.recorder && d.recorder.state !== 'inactive') d.recorder.stop();
+  renderCard(d);
+}
+
+/* ---------- UI Event Bindings ---------- */
+$('togglePassBtn').onclick = function(){
+  var inp = $('loginPass');
+  var showPass = inp.type === 'password';
+  inp.type = showPass ? 'text' : 'password';
+  this.textContent = showPass ? '🙈' : '👁';
+};
+
+$('loginForm').onsubmit = function(ev){
+  ev.preventDefault();
+  setLoginError('');
+  var urlInput = $('serverUrlInput') ? ($('serverUrlInput').value || '').trim().replace(/\/+$/, '') : '';
+  if (urlInput && /^https?:\/\//i.test(urlInput)) {
+    var sameNow = (window.location.origin && urlInput === window.location.origin && window.location.protocol !== 'file:');
+    SERVER_ORIGIN = sameNow ? '' : urlInput;
+    API = SERVER_ORIGIN + '/api';
+    try { localStorage.setItem('quiweWebServerUrl', urlInput); } catch (e) {}
+  }
+  var id = ($('loginId').value || '').trim();
+  var pass = $('loginPass').value || '';
+  if (!id || !pass) {
+    setLoginError('Please enter both User ID and Password.');
+    return;
+  }
+  if (id.toLowerCase() === 'admin') {
+    setLoginError('Invalid User ID or password.');
+    return;
+  }
+
+  var btn = $('loginBtn');
+  btn.disabled = true;
+  btn.textContent = 'Signing in…';
+
+  performPortalLogin(id, pass)
+    .then(function(raw){
+      try {
+        sessionStorage.setItem('quiweWebPortalUser', id);
+        sessionStorage.setItem('quiweWebPortalPass', pass);
+        if ($('rememberLogin').checked) {
+          localStorage.setItem('quiweWebPortalUser', id);
+          localStorage.setItem('quiweWebPortalPass', pass);
+        }
+      } catch (e) {}
+      return completeAuthAndEnter(raw);
+    })
+    .catch(function(err){
+      var rawMsg = (err && err.message) ? String(err.message) : '';
+      var isNetworkOrTunnelDown = !err || !err.status || /failed to fetch|networkerror|load failed|no tunnel/i.test(rawMsg);
+      var msg = (err && err.status === 401)
+        ? 'Invalid User ID or password.'
+        : isNetworkOrTunnelDown
+          ? 'Could not reach Quiwe server (' + (SERVER_ORIGIN || window.location.origin) + '). If srv.us says "No tunnel available." or the VM is offline, start your backend tunnel or update the URL in Server Connection Settings below.'
+          : (rawMsg || 'Could not reach Quiwe server. Please try again.');
+      setLoginError(msg);
+    })
+    .finally(function(){
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    });
+};
+
+$('newDeviceBtn').onclick = function(){ show($('addPanel'), true); generateAddCode(); };
+$('regenBtn').onclick = generateAddCode;
+$('regenBtnInline').onclick = generateAddCode;
+$('closeAddBtn').onclick = function(){
+  show($('addPanel'), false);
+  state.addCode = null;
+  state.codeSecondsLeft = 0;
+};
+$('copyKeyBtn').onclick = function(){
+  if (!state.addCode) return;
+  var btn = $('copyKeyBtn');
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(state.addCode).then(function(){
+      btn.textContent = '✓ Key Copied';
+      setNotice('Pairing key copied: ' + state.addCode);
+      setTimeout(function(){ btn.textContent = 'Copy Key'; }, 2000);
+    });
+  } else {
+    setNotice('Pairing key: ' + state.addCode);
+  }
+};
+$('signOutBtn').onclick = signOut;
+
+document.addEventListener('fullscreenchange', function(){
+  if (document.fullscreenElement && screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('landscape').catch(function(){});
+  }
+});
+
+/* Restore active portal session if already signed in during this session/remembered */
+(function restorePortalSession(){
+  var savedUser = null, savedPass = null;
+  try {
+    savedUser = sessionStorage.getItem('quiweWebPortalUser') || localStorage.getItem('quiweWebPortalUser');
+    savedPass = sessionStorage.getItem('quiweWebPortalPass') || localStorage.getItem('quiweWebPortalPass');
+  } catch (e) {}
+  if (savedUser && savedPass && savedUser.toLowerCase() !== 'admin') {
+    $('loginBtn').disabled = true;
+    $('loginBtn').textContent = 'Restoring session…';
+    performPortalLogin(savedUser, savedPass)
+      .then(function(raw){ return completeAuthAndEnter(raw); })
+      .catch(function(){
+        show($('appShell'), false);
+        show($('authGate'), true);
+      })
+      .finally(function(){
+        $('loginBtn').disabled = false;
+        $('loginBtn').textContent = 'Sign In';
+      });
+  }
+})();
+</script>
+</body>
+</html>
