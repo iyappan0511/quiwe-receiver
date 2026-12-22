@@ -2189,7 +2189,9 @@ function startDiag(d){
       if (d.cameraFacing === 'rear' && d.rearDefaultApplied) d.rearFailures++;
       setNotice(d.sender.name + ': ' + (frozen ? 'video stalled — ' : 'waiting for frames — ')
         + 'restarting sender camera (' + d.recoveryCycles + ')…');
+      var hasVidTrack = d.remoteStream && d.remoteStream.getVideoTracks && d.remoteStream.getVideoTracks().length > 0;
       if (noFrames && d.videoBytes === 0 && d.audioBytes === 0) sendReconnectRequest(d);
+      else if (!hasVidTrack) sendCommand(d, 'VIDEO_ON', d.quality);
       else if (d.recoveryCycles % 2 === 0) sendReconnectRequest(d);
       else if (d.recoveryCycles >= 5) sendCommand(d, 'VIDEO_ON', d.quality);
       else {
@@ -2616,7 +2618,22 @@ function ensurePeer(d){
     renderCard(d);
   };
 
-  pc.ondatachannel = function(ev){ d.dataChannel = ev.channel; };
+  pc.ondatachannel = function(ev){
+    d.dataChannel = ev.channel;
+    if (ev && ev.channel) {
+      ev.channel.onmessage = function(mev){
+        try {
+          var msg = typeof mev.data === 'string' ? JSON.parse(mev.data) : null;
+          if (!msg) return;
+          if (msg.type === 'control_result' && msg.ok === false && msg.message) {
+            setError(d.sender.name + ': ' + msg.message);
+          } else if (msg.error) {
+            handleSignalError(d, msg);
+          }
+        } catch (e) {}
+      };
+    }
+  };
   pc.onicecandidate = function(ev){
     if (!ev.candidate || !state.socket) return;
     var payload = {
@@ -2723,6 +2740,14 @@ function answerOfferNow(d, p){
       };
       Object.assign(payload, envelope());
       if (state.socket) state.socket.emit('webrtc_answer', payload);
+      if (d.playMode === 'video' && !/m=video/i.test(p._sdp) && Date.now() - (d.lastPostAnswerVideoAt || 0) > 2500) {
+        d.lastPostAnswerVideoAt = Date.now();
+        setTimeout(function(){
+          if (d.approved && d.playMode === 'video' && (!d.remoteStream || !d.remoteStream.getVideoTracks || d.remoteStream.getVideoTracks().length === 0)) {
+            sendCommand(d, 'VIDEO_ON', d.quality);
+          }
+        }, 550);
+      }
     });
   }).catch(function(err){
     var msg = (err && err.message) || '';
