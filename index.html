@@ -748,11 +748,9 @@
 <!-- ==================== PRE-ENTRY SIGN-IN GATE ==================== -->
 <section class="authWrap" id="authGate">
   <form class="authCard" id="loginForm" autocomplete="on">
-    <div class="authBrand">
+    <div class="authBrand" style="margin-bottom:20px">
       <img class="authLogo appLogoImg" src="./app-logo.png" alt="Quiwe logo">
       <h1 class="authTitle">Quiwe</h1>
-      <span class="authBadge">● Web Receiver</span>
-      <p class="authSub">Sign in to connect and monitor your paired Sender devices.</p>
     </div>
 
     <div class="authError hidden" id="loginError"></div>
@@ -778,15 +776,6 @@
     </div>
 
     <button type="submit" class="loginSubmit" id="loginBtn">Sign In</button>
-
-    <details style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
-      <summary style="cursor:pointer;font-size:12px;font-weight:600;color:var(--muted);user-select:none">Server Connection Settings</summary>
-      <div class="fieldGroup" style="margin-top:10px;margin-bottom:4px">
-        <label class="fieldLabel" for="serverUrlInput">Backend Server URL</label>
-        <input type="text" id="serverUrlInput" placeholder="https://3naq2cty2dtb7iu5c6x5mneyv4.srv.us">
-      </div>
-      <p style="margin:4px 0 0;font-size:11.5px;color:var(--muted)">Leave as default when hosted on the backend, or paste a new tunnel / localhost URL if your <span style="font-family:monospace">srv.us</span> tunnel restarted.</p>
-    </details>
   </form>
 </section>
 
@@ -883,30 +872,25 @@ var EMBEDDED_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAA
   });
 })();
 
-/* Dual-mode endpoint resolution: query param / saved URL / same-origin / default backend */
-var DEFAULT_BACKEND = 'https://3naq2cty2dtb7iu5c6x5mneyv4.srv.us';
+/* Dual-mode endpoint resolution: query param / same-origin backend / default backend */
+var DEFAULT_BACKEND = 'https://6skzaisyu6zhe3bz3wpxbdn4q4.srv.us';
 function resolveInitialOrigin(){
+  try { localStorage.removeItem('quiweWebServerUrl'); } catch (e) {}
   try {
     var qs = new URLSearchParams(window.location.search || '');
     var qServer = qs.get('server');
     if (qServer) return qServer.replace(/\/+$/, '');
   } catch (e) {}
   var h = window.location.hostname || '';
-  if (h && h !== 'localhost' && h !== '127.0.0.1' && h.indexOf('github.io') === -1 && window.location.protocol !== 'file:') {
+  var p = window.location.pathname || '';
+  if ((p.indexOf('/receiver') === 0 || (h && h !== 'localhost' && h !== '127.0.0.1')) && h.indexOf('github.io') === -1 && window.location.protocol !== 'file:') {
     return '';
   }
-  try {
-    var saved = localStorage.getItem('quiweWebServerUrl');
-    if (saved) return saved.replace(/\/+$/, '');
-  } catch (e) {}
   return DEFAULT_BACKEND;
 }
 var $ = function(id){ return document.getElementById(id); };
 var SERVER_ORIGIN = resolveInitialOrigin();
 var API = SERVER_ORIGIN + '/api';
-if ($('serverUrlInput')) {
-  $('serverUrlInput').value = SERVER_ORIGIN || window.location.origin;
-}
 
 var ICE_SERVERS = [
   {urls:'stun:stun.l.google.com:19302'},
@@ -1013,7 +997,7 @@ function rawRequest(path, opts){
       try { data = text ? JSON.parse(text) : null; } catch (e) {}
       if (!r.ok) {
         if (text && /no tunnel available/i.test(text)) {
-          var terr = new Error('Backend tunnel is offline ("No tunnel available."). Restart your srv.us tunnel or enter a new Server URL in Server Connection Settings.');
+          var terr = new Error('Quiwe backend is offline. Please try again once the server is running.');
           terr.status = r.status;
           throw terr;
         }
@@ -2853,13 +2837,6 @@ $('togglePassBtn').onclick = function(){
 $('loginForm').onsubmit = function(ev){
   ev.preventDefault();
   setLoginError('');
-  var urlInput = $('serverUrlInput') ? ($('serverUrlInput').value || '').trim().replace(/\/+$/, '') : '';
-  if (urlInput && /^https?:\/\//i.test(urlInput)) {
-    var sameNow = (window.location.origin && urlInput === window.location.origin && window.location.protocol !== 'file:');
-    SERVER_ORIGIN = sameNow ? '' : urlInput;
-    API = SERVER_ORIGIN + '/api';
-    try { localStorage.setItem('quiweWebServerUrl', urlInput); } catch (e) {}
-  }
   var id = ($('loginId').value || '').trim();
   var pass = $('loginPass').value || '';
   if (!id || !pass) {
@@ -2889,11 +2866,11 @@ $('loginForm').onsubmit = function(ev){
     })
     .catch(function(err){
       var rawMsg = (err && err.message) ? String(err.message) : '';
-      var isNetworkOrTunnelDown = !err || !err.status || /failed to fetch|networkerror|load failed|no tunnel/i.test(rawMsg);
+      var isNetworkOrTunnelDown = !err || !err.status || /failed to fetch|networkerror|load failed|no tunnel|backend is offline/i.test(rawMsg);
       var msg = (err && err.status === 401)
         ? 'Invalid User ID or password.'
         : isNetworkOrTunnelDown
-          ? 'Could not reach Quiwe server (' + (SERVER_ORIGIN || window.location.origin) + '). If srv.us says "No tunnel available." or the VM is offline, start your backend tunnel or update the URL in Server Connection Settings below.'
+          ? 'Could not reach Quiwe server. Please check that the backend is online and try again.'
           : (rawMsg || 'Could not reach Quiwe server. Please try again.');
       setLoginError(msg);
     })
