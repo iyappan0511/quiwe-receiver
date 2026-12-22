@@ -1979,9 +1979,19 @@ function generateAddCode(){
     var code = raw.code || raw.pairingCode;
     if (!code) throw new Error('Server did not return a pairing code.');
     state.addCode = code;
-    state.codeTotalSeconds = raw.expiresAt
-      ? Math.max(1, Math.round((Date.parse(raw.expiresAt) - Date.now()) / 1000))
-      : (raw.expiresInSeconds || 120);
+    var expMs = (typeof raw.expiresAt === 'number' && isFinite(raw.expiresAt))
+      ? raw.expiresAt
+      : (typeof raw.expiresAt === 'string' && /^\d+$/.test(raw.expiresAt.trim())
+        ? Number(raw.expiresAt.trim())
+        : (raw.expiresAt ? Date.parse(raw.expiresAt) : NaN));
+    var calcSec = isFinite(expMs)
+      ? Math.round((expMs - Date.now()) / 1000)
+      : (typeof raw.expiresInSeconds === 'number' && isFinite(raw.expiresInSeconds)
+        ? Math.round(raw.expiresInSeconds)
+        : (typeof raw.expiresInMs === 'number' && isFinite(raw.expiresInMs)
+          ? Math.round(raw.expiresInMs / 1000)
+          : 120));
+    state.codeTotalSeconds = (isFinite(calcSec) && calcSec > 0) ? calcSec : 120;
     state.codeSecondsLeft = state.codeTotalSeconds;
     if (raw.receiverDeviceId) state.receiverDeviceId = raw.receiverDeviceId;
     if (raw.deviceToken) {
