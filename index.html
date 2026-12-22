@@ -895,11 +895,8 @@ var API = SERVER_ORIGIN + '/api';
 var ICE_SERVERS = [
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
-  {urls:'stun:stun.cloudflare.com:3478'},
-  {urls:'stun:openrelay.metered.ca:80'},
-  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
-  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
-  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}
+  {urls:'stun:stun2.l.google.com:19302'},
+  {urls:'stun:stun.cloudflare.com:3478'}
 ];
 
 var $ = function(id){ return document.getElementById(id); };
@@ -2516,11 +2513,12 @@ function onApproved(p, knownCard){
   d.awaiting = false;
   d.approved = true;
   d.approvedMode = d.playMode;
+  d.iceRestartAttempts = 0;
   if (!d.approvedAt) d.approvedAt = Date.now();
   if (d.playMode === 'audio') {
     sendCommand(d, 'VIDEO_OFF', d.quality);
     setNotice(d.sender.name + ': ● Live — audio only (camera is off on Sender).');
-  } else if (d.remoteStream) {
+  } else {
     sendPlayCommands(d);
   }
   scheduleApprovedReconnect(d);
@@ -2630,12 +2628,34 @@ function ensurePeer(d){
     Object.assign(payload, envelope());
     state.socket.emit('ice_candidate', payload);
   };
-  pc.onconnectionstatechange = function(){
-    if (pc.connectionState === 'failed') {
-      setError(d.sender.name + ': stream connection failed. Tap Stop, then Play again.');
+  function handleIceState(){
+    if (d.pc !== pc) return;
+    if (pc.connectionState === 'connected' || pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') {
+      d.iceRestartAttempts = 0;
+    } else if (pc.connectionState === 'failed' || pc.iceConnectionState === 'failed') {
+      if ((d.approved || d.playMode) && (d.iceRestartAttempts || 0) < 3) {
+        if (Date.now() - (d.lastIceRecoveryAt || 0) < 3000) return;
+        d.lastIceRecoveryAt = Date.now();
+        d.iceRestartAttempts = (d.iceRestartAttempts || 0) + 1;
+        setError('');
+        setNotice(d.sender.name + ': network hiccup — reconnecting stream (' + d.iceRestartAttempts + '/3)…');
+        teardownPeer(d);
+        sendPlayCommands(d);
+        sendReconnectRequest(d);
+        kickStreamRetry(d);
+        return;
+      }
+      var lastTs = d.sender && d.sender.lastSeenAt
+        ? (typeof d.sender.lastSeenAt === 'number' ? d.sender.lastSeenAt : Date.parse(d.sender.lastSeenAt))
+        : 0;
+      var stale = lastTs && isFinite(lastTs) && (Date.now() - lastTs > 120000);
+      setError(d.sender.name + ': stream connection failed' + (stale ? ' (sender appears offline/asleep)' : '') + '. Tap Stop, then Play again.');
     }
+    updateDiag(d);
     renderCard(d);
-  };
+  }
+  pc.onconnectionstatechange = handleIceState;
+  pc.oniceconnectionstatechange = handleIceState;
   return pc;
 }
 
