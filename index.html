@@ -2090,7 +2090,7 @@ function scheduleApprovedReconnect(d){
 }
 
 function sendPlayCommands(d){
-  if (d.playMode === 'video') sendCommand(d, 'VIDEO_ON', d.quality);
+  if (d.playMode === 'video') sendCommand(d, d.desiredFacing === 'front' ? 'CAMERA_FRONT' : 'VIDEO_ON', d.quality);
   else sendCommand(d, 'AUDIO_ON');
 }
 
@@ -2627,6 +2627,10 @@ function ensurePeer(d){
           if (!msg) return;
           if (msg.type === 'control_result' && msg.ok === false && msg.message) {
             setError(d.sender.name + ': ' + msg.message);
+          } else if (msg.type === 'control_result' && msg.ok === true && (msg.cameraFacing === 'front' || msg.cameraFacing === 'rear')) {
+            d.cameraFacing = msg.cameraFacing;
+            applyMirror(d, msg.cameraFacing !== 'rear');
+            renderCard(d);
           } else if (msg.error) {
             handleSignalError(d, msg);
           }
