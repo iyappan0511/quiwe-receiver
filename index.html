@@ -1619,7 +1619,8 @@ function renderCard(d){
   show(d.els.spinner, !!d.awaiting);
   show(d.els.placeholderIcon, !d.awaiting);
 
-  var hasVideoEl = !!d.remoteStream && !d.videoOffByUser && d.playMode !== 'audio';
+  var hasRemoteVideo = !!(d.remoteStream && d.remoteStream.getVideoTracks && d.remoteStream.getVideoTracks().length > 0);
+  var hasVideoEl = !!d.remoteStream && hasRemoteVideo && !d.videoOffByUser && d.playMode !== 'audio';
   show(d.els.video, hasVideoEl);
   show(d.els.placeholder, !hasVideoEl);
 
@@ -1629,9 +1630,11 @@ function renderCard(d){
   } else if (d.playMode === 'audio' && d.remoteStream) {
     d.els.placeholderIcon.textContent = '🎧';
     d.els.placeholderText.textContent = 'Audio-only session active on ' + s.name + '.';
-  } else if (d.approved && d.playMode === 'video' && !d.remoteStream) {
-    d.els.placeholderIcon.textContent = '📡';
-    d.els.placeholderText.textContent = 'Waiting for camera video from sender…';
+  } else if (d.approved && d.playMode === 'video' && (!d.remoteStream || !hasRemoteVideo)) {
+    d.els.placeholderIcon.textContent = d.remoteStream ? '🎧' : '📡';
+    d.els.placeholderText.textContent = d.remoteStream
+      ? 'Audio connected — waiting for camera video from sender (if phone is locked/backgrounded, open Quiwe once).'
+      : 'Waiting for camera video from sender…';
   } else if (d.awaiting) {
     d.els.placeholderText.textContent = 'Establishing encrypted peer session…';
   } else {
