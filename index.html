@@ -909,6 +909,8 @@ var state = {
   receiverDeviceId:null,
   deviceToken:null,
   receiverMeAt:0,
+  refreshPromise:null,
+  reloginPromise:null,
   senders:[],
   addCode:null,
   codeTotalSeconds:120,
@@ -1010,17 +1012,54 @@ function rawRequest(path, opts){
   });
 }
 
-function refreshSession(){
-  if (!state.refreshToken) return Promise.resolve(false);
-  return rawRequest('/auth/refresh', {method:'POST', auth:false, body:{refreshToken: state.refreshToken}})
+function reloginSavedSession(){
+  if (state.reloginPromise) return state.reloginPromise;
+  var savedUser = null, savedPass = null;
+  try {
+    savedUser = sessionStorage.getItem('quiweWebPortalUser') || localStorage.getItem('quiweWebPortalUser');
+    savedPass = sessionStorage.getItem('quiweWebPortalPass') || localStorage.getItem('quiweWebPortalPass');
+  } catch (e) {}
+  if (!savedUser || !savedPass || savedUser.toLowerCase() === 'admin') {
+    return Promise.resolve(false);
+  }
+  state.reloginPromise = performPortalLogin(savedUser, savedPass)
     .then(function(raw){
       var root = (raw && raw.tokens) ? Object.assign({}, raw, raw.tokens) : raw;
       if (!root || !(root.accessToken || root.token)) return false;
       state.accessToken = root.accessToken || root.token;
+      state.refreshToken = root.refreshToken || null;
+      var user = raw.account || raw.user || {};
+      state.accountRole = raw.accountRole || raw.role || user.accountRole || user.role || state.accountRole;
+      state.receiverDeviceId = user.receiverDeviceId || raw.receiverDeviceId || state.receiverDeviceId;
+      state.receiverMeAt = 0;
+      return true;
+    })
+    .catch(function(){ return false; })
+    .finally(function(){ state.reloginPromise = null; });
+  return state.reloginPromise;
+}
+
+function refreshSession(){
+  if (state.refreshPromise) return state.refreshPromise;
+  if (!state.refreshToken) return reloginSavedSession();
+  var usedRefresh = state.refreshToken;
+  state.refreshPromise = rawRequest('/auth/refresh', {method:'POST', auth:false, body:{refreshToken: usedRefresh}})
+    .then(function(raw){
+      var root = (raw && raw.tokens) ? Object.assign({}, raw, raw.tokens) : raw;
+      if (!root || !(root.accessToken || root.token)) {
+        state.refreshToken = null;
+        return reloginSavedSession();
+      }
+      state.accessToken = root.accessToken || root.token;
       if (root.refreshToken) state.refreshToken = root.refreshToken;
       return true;
     })
-    .catch(function(){ return false; });
+    .catch(function(){
+      if (state.refreshToken === usedRefresh) state.refreshToken = null;
+      return reloginSavedSession();
+    })
+    .finally(function(){ state.refreshPromise = null; });
+  return state.refreshPromise;
 }
 
 function request(path, opts){
@@ -1028,6 +1067,10 @@ function request(path, opts){
     if (err.status === 401 && (!opts || opts.auth !== false)) {
       return refreshSession().then(function(ok){
         if (ok) return rawRequest(path, opts);
+        if (state.authed) {
+          signOut();
+          setLoginError('Session expired. Please sign in again.');
+        }
         throw err;
       });
     }
@@ -1731,7 +1774,7 @@ function connectPresence(){
       state.heartbeatTimer = null;
     }
     var opts = {
-      transports: ['websocket', 'polling'],
+      transports: ['polling', 'websocket'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 300,
@@ -1949,6 +1992,9 @@ function signOut(){
   state.accessToken = null;
   state.refreshToken = null;
   state.deviceToken = null;
+  state.receiverMeAt = 0;
+  state.socketDeviceId = null;
+  state.socketToken = null;
   state.socketConnectedOnce = false;
   state.pageFresh = true;
   try {
