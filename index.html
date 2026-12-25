@@ -2092,6 +2092,9 @@ function handleSignalError(d, p){
     if (live.length === 1) d = live[0];
     else return;
   }
+  if (err === 'remote_camera_not_allowed' && d.playMode === 'audio') {
+    return;
+  }
   if ((err === 'no_active_session' || err === 'invalid_session' || err === 'remote_camera_not_allowed' || err === 'permission_denied') && d.playMode && !d.awaiting) {
     if (Date.now() - d.lastFreshRequestAt < 15000) return;
     d.lastFreshRequestAt = Date.now();
@@ -2567,7 +2570,7 @@ function onApproved(p, knownCard){
   d.iceRestartAttempts = 0;
   if (!d.approvedAt) d.approvedAt = Date.now();
   if (d.playMode === 'audio') {
-    sendCommand(d, 'VIDEO_OFF', d.quality);
+    sendCommand(d, 'AUDIO_ON');
     setNotice(d.sender.name + ': ● Live — audio only (camera is off on Sender).');
   } else {
     sendPlayCommands(d);
